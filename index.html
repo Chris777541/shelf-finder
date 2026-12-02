@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shelf Finder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d3a6b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Shelf Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, practical home-library tool; plain words, no fuss.
+   IDEA: the library card catalogue, where every book has a drawer and a place.
+   PICTURE: your own shelf photo with the book you asked for lit up, everything else dimmed.
+   COLOUR and TYPE: catalogue-blue band, white paper, one red marker; Literata for titles, Inter for the rest.
+   LAYOUT: one column, search on top, big photo answer, tab bar at the thumb. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121419);--ink:light-dark(#1a1c21,#eceae6);--mut:light-dark(#5b6170,#a5a9b4);
+--line:light-dark(#e2e5ea,#2a2e37);--card:light-dark(#f4f6f9,#1b1e25);--band:light-dark(#1d3a6b,#14274a);
+--acc:light-dark(#d4372c,#ff6a5c);--blue:light-dark(#2c5aa0,#8fb2ee);--warn:light-dark(#fff4e0,#33291a);--kin:light-dark(#0f6e6e,#5fd0cf)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top h1{font:700 25px/1 Literata,Georgia,serif;display:flex;gap:10px;align-items:center}
+.tr{display:flex;align-items:center;gap:8px}
+#count{margin:0;font-size:14px;opacity:.8}
+.pill{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font:500 13px Inter,sans-serif;border-radius:20px;padding:6px 12px;cursor:pointer;min-height:34px}
+.pill.err{background:#d4372c;border-color:#d4372c}
+.gear{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center}
+.wrap{max-width:860px;margin:0 auto;padding:20px max(4vw,16px)}
+.sband{background:var(--band);padding:4px max(5vw,16px) 26px}
+.searchbox{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#fff;color:#1a1c21;border-radius:14px;padding:0 16px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.searchbox svg{flex:none}
+.searchbox input{flex:1;border:0;background:none;font:500 19px/1 Inter,sans-serif;padding:18px 0;color:inherit;outline:none}
+.searchbox:focus-within{outline:3px solid #8fb2ee;outline-offset:2px}
+h2.vt{font:700 30px/1.1 Literata,Georgia,serif;margin-bottom:6px}
+.muted{color:var(--mut)}.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}.btn:focus-visible,.res:focus-visible,.lk:focus-visible,summary:focus-visible,.seg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1526)}
+.btn.danger{color:var(--acc)}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:default}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.shot{position:relative;width:fit-content;max-width:100%;min-width:120px;min-height:80px;margin:0 auto;overflow:hidden;border-radius:10px;background:#000}
+.shot img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}
+.hl{position:absolute;border:3px solid var(--acc);border-radius:6px;box-shadow:0 0 0 3000px rgba(0,0,0,.55);animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{50%{border-color:#fff}}
+@media(prefers-reduced-motion:reduce){.hl,.spin{animation:none}}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 0}
+.dot{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--acc);color:#fff;font:600 12px/22px Inter,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.dot.unsure{background:#e8a317;color:#1a1c21}
+.feat .ft{padding:16px 2px 0}
+.feat h2{font:700 clamp(26px,5vw,38px)/1.1 Literata,Georgia,serif}
+.kcard{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:12px;padding:18px;color:var(--kin);font-weight:600}
+.kcard svg{flex:none}
+.a{margin:4px 0 0;color:var(--mut);font-size:17px}
+.where{display:block;font-size:14px;color:var(--blue);font-weight:500}
+.where.big{font-size:20px;margin-top:12px}.where.big b{font-weight:600}
+.where .k,.chip.k{color:var(--kin)}
+.pos{margin:2px 0 14px;font-size:16px}
+.res{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:12px;padding:14px 16px;margin:0 0 8px;color:inherit;font:inherit;cursor:pointer}
+.res .t{display:block;font:500 18px/1.25 Literata,Georgia,serif}
+.res .a{font-size:14px;margin:2px 0 4px;display:block}
+.empty{text-align:center;padding:40px 10px}.empty h2{font:700 28px Literata,Georgia,serif;margin-bottom:8px}.empty p{max-width:34em;margin:0 auto 18px}
+.loc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+label.f,.loc label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+input[type=text],input[type=password],input:not([type]),input[type=number],select,textarea,.loc input{display:block;width:100%;margin-top:5px;font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical}
+.reading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.reading p{margin:0;flex:1}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.rev-head{margin:18px 0 6px}.rev-head h3{font:700 22px Literata,Georgia,serif}
+.warn{background:var(--warn);padding:10px 14px;border-radius:10px;font-size:14px}
+.note{background:var(--card);padding:12px 16px;border-radius:10px}
+ol.rev{list-style:none;padding:0;margin:10px 0}
+.rev li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rev .n{flex:none;width:28px;height:28px;border-radius:14px;background:var(--acc);color:#fff;font:600 13px/28px Inter;text-align:center;margin-top:8px}
+.rev li.unsure .n{background:#e8a317;color:#1a1c21}
+.rev .f{flex:1;display:grid;gap:6px}.rev .f input{margin:0;padding:9px 10px}
+.rev .f input[data-k=title]{font-weight:600}.rev small{color:#b37400;font-size:13px}
+.ic{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:24px;cursor:pointer;border-radius:10px}
+.ic:hover{color:var(--acc);background:var(--card)}
+.savebar{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:18px 0 6px}
+.rowh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin:4px 0 6px}
+.seg button{border:0;background:none;font:600 15px Inter,sans-serif;color:var(--mut);padding:9px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.case h3{font:700 21px Literata,Georgia,serif;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:center}
+.case.kin h3{color:var(--kin);border-color:var(--kin)}
+details.shelf{border-bottom:1px solid var(--line)}
+details.shelf summary{list-style:none;display:flex;gap:14px;align-items:center;padding:10px 0;cursor:pointer;min-height:60px}
+details.shelf summary::-webkit-details-marker{display:none}
+details.shelf summary img,.noimg{flex:none;width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--card);display:grid;place-items:center;color:var(--kin)}
+.sn{flex:1;display:flex;flex-direction:column}.sn small{color:var(--mut);font-size:14px}
+ol.blist{margin:0 0 6px;padding-left:2.4em}
+.lk{background:none;border:0;padding:6px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.lk:hover span{color:var(--blue);text-decoration:underline}
+.lk small{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 16px}
+.letter{font:700 18px Literata,Georgia,serif;color:var(--blue);margin:18px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.trow{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;font:inherit;color:inherit;cursor:pointer}
+.trow:hover .tt{color:var(--blue)}
+.tt{font:500 17px/1.3 Literata,Georgia,serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.chip{background:var(--card);border-radius:20px;padding:2px 10px;color:var(--blue);font-weight:500}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+.tabs a[aria-current=page]{color:var(--blue)}
+.tabs svg{width:24px;height:24px}
+.modal{position:fixed;inset:0;background:rgba(10,14,22,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px max(4vw,18px) calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:18px}}
+.x{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer;margin:-8px -6px 0 8px;z-index:2}
+.bt{font:700 clamp(24px,5vw,34px)/1.1 Literata,Georgia,serif}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in;background:var(--card)}
+details.edit{margin-top:20px;border-top:1px solid var(--line);padding-top:8px}
+details.edit summary,details.how summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--blue)}
+details.how{border-bottom:1px solid var(--line)}
+details.how ol{margin:0 0 12px;padding-left:1.3em}details.how li{margin:4px 0}
+pre{background:var(--card);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+code{font-size:.92em;overflow-wrap:anywhere}
+.fl{display:grid;gap:12px}
+.lb{position:fixed;inset:0;background:#000;z-index:20;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.lb[hidden]{display:none}.lb img{max-width:100%;max-height:100%}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8.5" y="2" width="4" height="18" rx="1"/><path d="M14.5 5.5l3.8-1 3 14.5-3.8 1z"/></svg>Shelf Finder</h1>
+<div class="tr"><p id="count"></p><button class="pill" id="sync">Set up sync</button><button class="gear" id="open-settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<main>
+<section id="v-find">
+  <div class="sband"><label class="searchbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Type a title, author or word" autocomplete="off" aria-label="Find a book"></label></div>
+  <div class="wrap" id="results"></div>
+</section>
+<section id="v-scan" hidden><div class="wrap">
+  <h2 class="vt">Scan a shelf</h2>
+  <p class="muted">Photograph one shelf at a time, straight on, with the spines filling the frame. Good light helps Claude read small print.</p>
+  <div class="loc">
+    <label>Bookcase or room<input id="sc-case" list="cases" placeholder="Study, left bookcase" autocomplete="off"></label>
+    <label>Shelf<input id="sc-shelf" list="shelfnames" placeholder="Shelf 1 (top)" autocomplete="off"></label>
+  </div>
+  <datalist id="cases"></datalist><datalist id="shelfnames"></datalist>
+  <div class="pick"><label class="btn primary">Take shelf photo<input class="vh" type="file" accept="image/*" capture="environment" id="sc-cam"></label><label class="btn">Choose a photo<input class="vh" type="file" accept="image/*" id="sc-lib"></label></div>
+  <div id="sc-stage"></div>
+</div></section>
+<section id="v-shelves" hidden><div class="wrap">
+  <div class="rowh"><h2 class="vt">Books</h2><div class="pick" style="margin:0"><button class="btn sm" id="kin-import">Import Kindle list</button><button class="btn sm" id="add-book">Add a book</button></div></div>
+  <div class="seg" role="group" aria-label="View"><button id="seg-all" aria-pressed="true">All books</button><button id="seg-shelf" aria-pressed="false">By shelf</button></div>
+  <div id="shelves"></div>
+</div></section>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
+  <a href="#scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan shelf</a>
+  <a href="#shelves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M5 20V6h3v14M10 20V4h3v16M15 20l2-13 3 .5-2 12.5"/></svg>Books</a>
+</nav>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><button class="x" id="m-x" aria-label="Close">×</button><div id="m-body"></div></div></div>
+<div id="lb" class="lb" hidden><img alt=""></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const num=(v,d)=>{const n=Number(v);return v!==null&&v!==undefined&&v!==''&&Number.isFinite(n)?n:d};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pct=v=>(clamp(v,0,1)*100).toFixed(2)+'%';
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okId=id=>typeof id==='string'&&/^[a-z0-9]{4,40}$/i.test(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
+const note=m=>`<p class="note">${esc(m)}</p>`;
+const KIN='kindle';
+const kinIcon='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h5"/></svg>';
+
+/* ---------- Settings ---------- */
+let cfg=ls.get('sf-cfg',{});
+const ready=()=>!!(cfg.ghToken&&cfg.ghRepo);
+const br=()=>cfg.branch||'main';
+
+/* ---------- Library state ---------- */
+let lib=ls.get('sf-lib',null)||{v:1,books:{},shelves:{},gone:{}};
+['books','shelves','gone'].forEach(k=>{if(!lib[k]||typeof lib[k]!=='object')lib[k]={}});
+const books=()=>Object.entries(lib.books);
+const shelves=()=>Object.entries(lib.shelves);
+const shelf=id=>lib.shelves[id];
+const isKin=b=>b&&b.shelf===KIN;
+function setBook(id,d){lib.books[id]={...d,u:Date.now()}}
+function rmBook(id){delete lib.books[id];lib.gone[id]=Date.now()}
+function setShelf(id,d){lib.shelves[id]={...d,u:Date.now()}}
+function rmShelf(id){delete lib.shelves[id];lib.gone[id]=Date.now()}
+function commit(){ls.set('sf-lib',lib);refresh();scheduleSync()}
+const sortShelf=(a,b)=>(a[0]===KIN)-(b[0]===KIN)||String(a[1].case||'').localeCompare(String(b[1].case||''),undefined,{numeric:true})||String(a[1].name||'').localeCompare(String(b[1].name||''),undefined,{numeric:true});
+const sortKey=t=>norm(t).replace(/^(the|a|an) /,'');
+function shelfBooks(sid){const L=books().filter(([,b])=>b.shelf===sid);
+  return sid===KIN?L.sort((a,b)=>sortKey(a[1].title).localeCompare(sortKey(b[1].title))):L.sort((a,b)=>num(a[1].pos,1e9)-num(b[1].pos,1e9)||String(a[1].title).localeCompare(String(b[1].title)))}
+function ordinal(id,b){if(!b.shelf||b.shelf===KIN||!shelf(b.shelf))return null;const L=shelfBooks(b.shelf);return{n:L.findIndex(e=>e[0]===id)+1,of:L.length}}
+function loc(b){if(isKin(b))return 'On your Kindle';const s=shelf(b.shelf);return s?`${s.case} · ${s.name}`:'Not on a shelf yet'}
+
+/* ---------- Base64 / GitHub ---------- */
+const b64enc=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const blob64=async b=>b64enc(new Uint8Array(await b.arrayBuffer()));
+function gh(path,o={},c=cfg){return fetch(`https://api.github.com/repos/${c.ghRepo}/${path}`,{method:o.method||'GET',cache:'no-store',body:o.body,
+  headers:{Authorization:'Bearer '+c.ghToken,Accept:o.accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})}})}
+function ghErr(r){const e=new Error('GitHub '+r.status);e.status=r.status;return e}
+async function getFile(p){const r=await gh(`contents/${p}?ref=${encodeURIComponent(br())}`);if(r.status===404)return null;if(!r.ok)throw ghErr(r);const j=await r.json();
+  let text;if(j.encoding==='base64'&&j.content)text=b64dec(j.content);else{const rr=await gh(`contents/${p}?ref=${encodeURIComponent(br())}`,{accept:'application/vnd.github.raw+json'});if(!rr.ok)throw ghErr(rr);text=await rr.text()}
+  return{sha:j.sha,text}}
+async function putFile(p,content,sha,message){for(let i=0;;i++){const r=await gh(`contents/${p}`,{method:'PUT',body:JSON.stringify({message,content,branch:br(),...(sha?{sha}:{})})});
+  if(r.ok)return(await r.json()).content.sha;if(r.status===409&&!sha&&i<3){await new Promise(z=>setTimeout(z,700*(i+1)));continue}throw ghErr(r)}}
+async function uploadPhoto(b){const id=nid();await putFile(`photos/${id}.jpg`,await blob64(b),null,'Add photo');idb.set(id,b);return id}
+async function deletePhoto(id){if(!okId(id)||!ready())return;try{const r=await gh(`contents/photos/${id}.jpg?ref=${encodeURIComponent(br())}`);if(!r.ok)return;const j=await r.json();
+  await gh(`contents/photos/${id}.jpg`,{method:'DELETE',body:JSON.stringify({message:'Remove photo',sha:j.sha,branch:br()})})}catch(e){}}
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('shelf-finder',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  return{async get(k){try{const d=await open();return await new Promise(res=>{const q=d.transaction('photos').objectStore('photos').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
+    async set(k,v){try{const d=await open();d.transaction('photos','readwrite').objectStore('photos').put(v,k)}catch(e){}}}})();
+const purls=new Map();
+function photoURL(id){if(purls.has(id))return purls.get(id);const p=(async()=>{let b=await idb.get(id);
+  if(!b){if(!ready())throw 0;const r=await gh(`contents/photos/${id}.jpg?ref=${encodeURIComponent(br())}`,{accept:'application/vnd.github.raw+json'});if(!r.ok)throw r.status;b=await r.blob();idb.set(id,b)}
+  return URL.createObjectURL(b)})();purls.set(id,p);p.catch(()=>purls.delete(id));return p}
+function hydrate(root=document){root.querySelectorAll('img[data-photo]:not([src])').forEach(img=>{const id=img.dataset.photo;if(!okId(id))return;
+  photoURL(id).then(u=>{img.src=u}).catch(()=>{img.alt='Photo not available right now'})})}
+const pimg=(id,alt,extra='')=>okId(id)?`<img data-photo="${id}" alt="${esc(alt)}" ${extra}>`:'';
+
+/* ---------- Sync ---------- */
+let sha=ls.get('sf-sha',null),syncing=false,again=false,syncT,lastSync=0,syncState='';
+function status(s,msg){syncState=s;const p=$('#sync');p.classList.toggle('err',s==='error');
+  p.textContent={off:'Set up sync',pending:'Saving…',syncing:'Syncing…',ok:'Synced',error:'Not synced · retry'}[s]||'';if(msg)p.title=msg}
+function scheduleSync(){if(!ready()){status('off');return}ls.set('sf-dirty',true);status('pending');clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+function merge(a,b){const out={v:1,books:{},shelves:{},gone:{...(a.gone||{})}};
+  for(const [k,t] of Object.entries(b.gone||{}))out.gone[k]=Math.max(num(out.gone[k],0),num(t,0));
+  for(const kind of ['books','shelves']){const A=a[kind]||{},Bk=b[kind]||{};for(const id of new Set([...Object.keys(A),...Object.keys(Bk)])){const x=A[id],y=Bk[id];
+    const r=!x?y:!y?x:(num(y.u,0)>=num(x.u,0)?y:x);if(r&&typeof r==='object'&&!(num(out.gone[id],0)>=num(r.u,0)))out[kind][id]=r}}
+  return out}
+function differs(m,o){if(!o)return true;for(const k of ['books','shelves']){const M=m[k],O=o[k]||{};const mk=Object.keys(M);if(mk.length!==Object.keys(O).length)return true;for(const id of mk)if(M[id]!==O[id])return true}
+  const g=Object.keys(m.gone);if(g.length!==Object.keys(o.gone||{}).length)return true;return g.some(k=>m.gone[k]!==o.gone[k])}
+async function sync(){if(!ready()){status('off');return}if(syncing){again=true;return}syncing=true;status('syncing');
+  try{for(let i=0;i<4;i++){const f=await getFile('library.json');let remote=null;if(f){try{remote=JSON.parse(f.text)}catch(e){throw new Error('library.json in your repo is not valid JSON')}}
+      const m=remote?merge(lib,remote):lib;if(remote&&differs(m,lib)){lib=m;ls.set('sf-lib',lib);refresh()}
+      if(remote&&!differs(m,remote)){sha=f.sha;break}
+      try{sha=await putFile('library.json',b64enc(new TextEncoder().encode(JSON.stringify(lib))),f?f.sha:null,'Update library');break}
+      catch(e){if((e.status===409||e.status===422)&&i<3)continue;throw e}}
+    ls.set('sf-sha',sha);ls.set('sf-dirty',false);lastSync=Date.now();status('ok')}
+  catch(e){status('error',e.status===401?'GitHub rejected the token':e.status===404?'Repo not found, or the token cannot see it':String(e.message||e))}
+  finally{syncing=false;if(again){again=false;sync()}}}
+
+/* ---------- Claude (your API key) ---------- */
+let ctl=null;
+async function askClaude(prompt,images=[],signal){if(!cfg.apiKey)throw{code:'nokey'};
+  const content=[...await Promise.all(images.map(async b=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await blob64(b)}}))),{type:'text',text:prompt}];
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:8000,messages:[{role:'user',content}]})});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:'http',status:r.status,message:m}}
+  const j=await r.json();return(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('')}
+function parseJSON(t){const tries=[t,(t.match(/```(?:json)?\s*([\s\S]*?)```/)||[])[1]];const i=t.search(/[\[{]/),j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(i>=0&&j>i)tries.push(t.slice(i,j+1));
+  for(const s of tries){if(!s)continue;try{return JSON.parse(s)}catch(e){}}throw{code:'invalid_json'}}
+const why=e=>e&&e.name==='AbortError'?'Stopped.':e&&e.code==='nokey'?'Add your Anthropic API key in Settings so Claude can read photos.':e&&e.code==='invalid_json'?'Claude’s answer came back garbled. Try again.':
+  e&&e.status===401?'Your Anthropic API key was rejected. Check it in Settings.':e&&e.status===429?'Claude is busy or your API limit was reached. Try again shortly.':e&&e.status===529?'Claude is overloaded right now. Try again in a minute.':
+  e&&e.status===400?'Claude couldn’t use that request'+(e.message?': '+e.message:'.'):e&&e.code==='http'?'Claude returned an error'+(e.message?': '+e.message:'.'):'Couldn’t reach Claude. Check your connection.';
+
+/* ---------- Images ---------- */
+async function loadImg(file){const url=URL.createObjectURL(file);const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}return img}
+function toBlob(img,sx,sy,sw,sh,max,q=.85){const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q))}
+async function shrink(file,max=1600){const img=await loadImg(file);const b=await toBlob(img,0,0,img.naturalWidth,img.naturalHeight,max);URL.revokeObjectURL(img.src);return b}
+function shot(sh,b){const has=num(b.x,null)!==null;let hl='';
+  if(has){const w=clamp(Math.max(num(b.w,.04)*1.35,.03),.02,.6),h=clamp(num(b.h,.85)*1.08,.08,1),x=clamp(num(b.x,.5),0,1),y=clamp(num(b.y,.5),0,1);
+    hl=`<div class="hl" style="left:${pct(clamp(x-w/2,0,1-w))};top:${pct(clamp(y-h/2,0,1-h))};width:${pct(w)};height:${pct(h)}"></div>`}
+  return `<div class="shot">${pimg(sh.photo,`Photo of ${sh.case}, ${sh.name}`)}${hl}</div>${has?'':'<p class="cap">This book was added by hand, so its exact spot isn’t marked on the photo.</p>'}`}
+
+/* ---------- Find ---------- */
+function search(q){const ws=norm(q).split(' ').filter(Boolean);if(!ws.length)return[];const qq=ws.join(' '),out=[];
+  for(const [id,b] of books()){const t=norm(b.title),a=norm(b.author);const hay=[t,a,norm(b.notes),norm(loc(b))].join(' ');
+    if(!ws.every(w=>hay.includes(w)))continue;let sc=isKin(b)?0:1;if(t===qq)sc+=100;if(t.startsWith(qq))sc+=50;if(t.includes(qq))sc+=30;
+    ws.forEach(w=>{if((' '+t).includes(' '+w))sc+=10;if(a.includes(w))sc+=5});out.push({id,b,sc})}
+  return out.sort((x,y)=>y.sc-x.sc||String(x.b.title).localeCompare(String(y.b.title))).slice(0,80)}
+function whereLine(id,b){const o=ordinal(id,b);return isKin(b)?'<span class="k">On your Kindle</span>':esc(loc(b))+(o?` · ${ord(o.n)} from left`:'')}
+function item(id,b){return `<button class="res" data-book="${esc(id)}"><span class="t">${esc(b.title||'Untitled')}</span>${b.author?`<span class="a">${esc(b.author)}</span>`:''}<span class="where">${whereLine(id,b)}</span></button>`}
+function featured(id,b){const sh=shelf(b.shelf),o=ordinal(id,b),t=norm(b.title);
+  const alsoK=!isKin(b)&&books().some(([i,x])=>i!==id&&isKin(x)&&norm(x.title)===t);
+  const pic=isKin(b)?`<div class="kcard">${kinIcon}<span>This one is in your Kindle library, not on a shelf.</span></div>`:sh&&sh.photo?shot(sh,b):'';
+  return `<article class="feat">${pic}<div class="ft"><h2>${esc(b.title||'Untitled')}</h2>${b.author?`<p class="a">${esc(b.author)}</p>`:''}
+  ${isKin(b)?'':`<p class="where big">${sh?`<b>${esc(sh.case)}</b> · ${esc(sh.name)}`:'Not on a shelf yet'}</p>`}${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} on that shelf</p>`:''}
+  ${alsoK?'<p class="where"><span class="k">You also have it on your Kindle</span></p>':''}<p><button class="btn" data-book="${esc(id)}">Open book</button></p></div></article>`}
+function setupCard(){return `<div class="empty"><h2>Welcome to Shelf Finder</h2><p>Connect a private GitHub repo so your iPhone and Mac share the same list, and add your Anthropic API key so Claude can read the spines in your photos.</p><button class="btn primary" id="go-settings">Set up</button></div>`}
+function renderResults(){const box=$('#results'),q=$('#q').value.trim();
+  if(!books().length){box.innerHTML=ready()?`<div class="empty"><h2>No books yet</h2><p>Photograph one shelf and Claude will read the spines and remember where each book sits. You can also bring in your Kindle library as its own shelf.</p><div class="pick" style="justify-content:center"><a class="btn primary" href="#scan">Scan your first shelf</a><button class="btn" id="kin-import2">Import Kindle list</button></div></div>`:setupCard();return}
+  if(!q){const rec=books().sort((a,b)=>num(b[1].added,0)-num(a[1].added,0)).slice(0,6);
+    box.innerHTML=`<p class="muted">Type above to find any book on your shelves or your Kindle.</p><h3 class="lbl">Recently added</h3>`+rec.map(e=>item(...e)).join('');return}
+  const r=search(q);
+  if(!r.length){box.innerHTML=`<div class="empty"><p>Nothing matches “${esc(q)}”.</p><p class="muted">Try one distinctive word from the title, or the author’s surname.</p></div>`;return}
+  box.innerHTML=featured(r[0].id,r[0].b)+(r.length>1?`<h3 class="lbl">${r.length-1} more match${r.length>2?'es':''}</h3>`+r.slice(1).map(x=>item(x.id,x.b)).join(''):'');hydrate(box)}
+
+/* ---------- Books: total list and by shelf ---------- */
+let seg=ls.get('sf-seg','all');
+function renderTotal(box){const groups=new Map();
+  for(const [id,b] of books()){const k=norm(b.title)||id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push([id,b])}
+  const G=[...groups.values()].map(L=>{L.sort((a,b)=>isKin(a[1])-isKin(b[1]));return L}).sort((a,b)=>sortKey(a[0][1].title).localeCompare(sortKey(b[0][1].title)));
+  let last='',h=`<p class="muted">${G.length} different titles across your shelves and Kindle.</p>`;
+  for(const L of G){const [id,b]=L[0],k=(sortKey(b.title)[0]||'#').toUpperCase(),letter=/[A-Z]/.test(k)?k:'#';
+    if(letter!==last){h+=`<h3 class="letter">${letter}</h3>`;last=letter}
+    const chips=L.map(([i,x])=>`<span class="chip${isKin(x)?' k':''}">${isKin(x)?'Kindle':esc(loc(x))}</span>`).join('');
+    h+=`<button class="trow" data-book="${esc(id)}"><span class="tt">${esc(b.title||'Untitled')}</span>${b.author?`<span class="muted" style="font-size:14px">${esc(b.author)}</span>`:''}<span class="chips">${chips}</span></button>`}
+  box.innerHTML=h}
+function renderByShelf(box){const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.sid));
+  const groups=new Map();shelves().filter(([id])=>id!==KIN).sort(sortShelf).forEach(e=>{const k=String(e[1].case||'Unnamed');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
+  const loose=books().filter(([,b])=>!b.shelf||!shelf(b.shelf)).sort((a,b)=>String(a[1].title).localeCompare(String(b[1].title)));
+  const blist=L=>`<ol class="blist">${L.map(([id,b])=>`<li><button class="lk" data-book="${esc(id)}"><span>${esc(b.title||'Untitled')}</span>${b.author?`<small>${esc(b.author)}</small>`:''}</button></li>`).join('')}</ol>`;
+  const K=shelf(KIN),KL=K?shelfBooks(KIN):[];
+  box.innerHTML=[...groups].map(([c,arr])=>`<section class="case"><h3>${esc(c)}</h3>${arr.map(([sid,s])=>{const L=shelfBooks(sid);
+    return `<details class="shelf" data-sid="${esc(sid)}"${open.has(sid)?' open':''}><summary>${s.photo?pimg(s.photo,'','loading="lazy"'):'<span class="noimg"></span>'}<span class="sn"><b>${esc(s.name)}</b><small>${L.length} book${L.length===1?'':'s'} · tap to list</small></span></summary>${blist(L)}<div class="acts"><button class="btn sm" data-rescan="${esc(sid)}">Rescan shelf</button><button class="btn sm" data-addto="${esc(sid)}">Add a book here</button><button class="btn sm danger" data-delshelf="${esc(sid)}">Remove shelf</button></div></details>`}).join('')}</section>`).join('')
+   +(K?`<section class="case kin"><h3>${kinIcon}Kindle</h3><details class="shelf" data-sid="${KIN}"${open.has(KIN)?' open':''}><summary><span class="noimg">${kinIcon}</span><span class="sn"><b>Kindle library</b><small>${KL.length} book${KL.length===1?'':'s'} · tap to list</small></span></summary>${blist(KL)}<div class="acts"><button class="btn sm" id="kin-import3">Import again</button><button class="btn sm danger" data-delshelf="${KIN}">Remove Kindle shelf</button></div></details></section>`:'')
+   +(loose.length?`<section class="case"><h3>Not on a shelf yet</h3>${blist(loose)}</section>`:'')
+   ||`<div class="empty"><p>No shelves yet. Scan one, or import your Kindle list.</p><a class="btn primary" href="#scan">Scan a shelf</a></div>`;hydrate(box)}
+function renderShelves(){const box=$('#shelves');$('#seg-all').setAttribute('aria-pressed',seg==='all');$('#seg-shelf').setAttribute('aria-pressed',seg!=='all');
+  if(!books().length&&!shelves().length){box.innerHTML=`<div class="empty"><p>Nothing here yet. Scan a shelf, import your Kindle list, or add a book by hand.</p><a class="btn primary" href="#scan">Scan a shelf</a></div>`;return}
+  seg==='all'?renderTotal(box):renderByShelf(box)}
+function renderMeta(){const n=books().length,s=shelves().filter(([id])=>id!==KIN).length;
+  $('#count').textContent=n?`${n} book${n===1?'':'s'} · ${s} shel${s===1?'f':'ves'}${shelf(KIN)?' + Kindle':''}`:'';
+  const sh=shelves().filter(([id])=>id!==KIN).map(e=>e[1]);
+  $('#cases').innerHTML=[...new Set(sh.map(s=>String(s.case||'')))].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('');
+  $('#shelfnames').innerHTML=[...new Set(sh.map(s=>String(s.name||'')))].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('')}
+function refresh(){renderMeta();renderResults();renderShelves()}
+
+/* ---------- Scan ---------- */
+const scan={books:[]};
+function existingShelf(){const c=norm($('#sc-case').value),s=norm($('#sc-shelf').value);if(!c||!s)return null;
+  for(const [id,sh] of shelves())if(id!==KIN&&norm(sh.case)===c&&norm(sh.name)===s)return{id,...sh};return null}
+async function onPick(file){if(!file)return;const st=$('#sc-stage');st.innerHTML='<p class="muted">Preparing photo…</p>';
+  try{const img=await loadImg(file);scan.img=img;scan.W=img.naturalWidth;scan.H=img.naturalHeight;scan.full=await toBlob(img,0,0,scan.W,scan.H,2400);
+    if(scan.url)URL.revokeObjectURL(scan.url);scan.url=URL.createObjectURL(scan.full);scan.books=[];readSpines()}
+  catch(e){st.innerHTML=note('That photo couldn’t be opened. Try a JPEG or PNG.')}}
+async function readSpines(){const st=$('#sc-stage');
+  if(!cfg.apiKey){st.innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo"></div>`+note('Add your Anthropic API key in Settings so Claude can read the spines. Or type the books in yourself.')+'<div class="pick"><button class="btn primary" id="go-settings">Open settings</button><button class="btn" id="rv-manual">Type the books in</button></div>';return}
+  const ar=scan.W/scan.H,n=ar>2.4?3:ar>1.3?2:1,ov=.06,tiles=[];
+  for(let i=0;i<n;i++)tiles.push({a:Math.max(0,i/n-(i?ov:0)),b:Math.min(1,(i+1)/n+(i<n-1?ov:0))});
+  st.innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo"></div><div class="reading"><span class="spin"></span><p id="rd-msg">Claude is reading the spines. This can take up to a minute.</p><button class="btn" id="rd-stop">Stop</button></div>`;
+  const t0=Date.now(),tick=setInterval(()=>{const m=$('#rd-msg');if(m)m.textContent=`Claude is reading the spines… ${Math.round((Date.now()-t0)/1000)}s`},1000);
+  try{const imgs=await Promise.all(tiles.map(t=>toBlob(scan.img,t.a*scan.W,0,(t.b-t.a)*scan.W,scan.H,1568)));ctl=new AbortController();
+    const prompt=`You are cataloguing a home library. ${n>1?`The ${n} images are overlapping vertical strips of ONE shelf photo, in order from left to right (image 1 is the leftmost part).`:'The image is a photo of one bookshelf.'}
+List every book you can see, in order from left to right. Read titles and authors from the spines (or covers, for books facing out or lying flat). Use normal title case. If a spine is only partly legible, give your best reading and set "sure" to false. Skip objects that are not books. Do not invent books you cannot see.
+For each book give:
+"title": string
+"author": string ("" if not visible; surname alone is fine if that is all that is printed)
+"img": the image number it appears in (1${n>1?' to '+n:''}); if it appears in two, use the one where it is most complete
+"x": horizontal centre of the spine, as a fraction 0-1 of that image's width
+"w": spine width as a fraction of that image's width
+"y": vertical centre as a fraction 0-1 of the image height
+"h": spine height as a fraction of the image height
+"sure": true or false
+Reply with only JSON in this shape: {"books":[{"title":"The Cost of Discipleship","author":"Dietrich Bonhoeffer","img":1,"x":0.12,"w":0.03,"y":0.5,"h":0.8,"sure":true}]}`;
+    const res=parseJSON(await askClaude(prompt,imgs,ctl.signal));
+    const raw=Array.isArray(res&&res.books)?res.books:Array.isArray(res)?res:[];
+    const list=raw.filter(r=>r&&typeof r==='object').map(r=>{const t=tiles[clamp(parseInt(r.img)||1,1,n)-1],sp=t.b-t.a;
+      return{title:String(r.title||'').trim(),author:String(r.author||'').trim(),x:t.a+clamp(num(r.x,.5),0,1)*sp,w:clamp(num(r.w,.03),.005,1)*sp,y:clamp(num(r.y,.5),0,1),h:clamp(num(r.h,.8),.05,1),sure:r.sure!==false}}).filter(b=>b.title).sort((p,q)=>p.x-q.x);
+    const out=[];for(const b of list){const d=out.find(o=>norm(o.title)===norm(b.title)&&Math.abs(o.x-b.x)<.12);if(d){if(!d.author&&b.author)d.author=b.author;continue}out.push(b)}
+    scan.books=out;renderReview()}
+  catch(e){st.innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo"></div>`+note(why(e))+`<div class="pick"><button class="btn primary" id="rv-retry">Try again</button><button class="btn" id="rv-manual">Type the books in</button></div>`}
+  finally{clearInterval(tick)}}
+function renderReview(){const st=$('#sc-stage'),ex=existingShelf(),B=scan.books;
+  const dots=B.map((b,i)=>num(b.x,null)===null?'':`<span class="dot${b.sure?'':' unsure'}" style="left:${pct(b.x)};top:${pct(b.y)}">${i+1}</span>`).join('');
+  st.innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo">${dots}</div>
+  <div class="rev-head"><h3>${B.length} book${B.length===1?'':'s'} found</h3><p class="muted">Check the list against the photo; the numbers match the dots. Fix any misread title and remove anything that isn’t a book.</p></div>
+  ${ex?`<p class="warn">${esc(ex.case)} · ${esc(ex.name)} already has ${shelfBooks(ex.id).length} books listed. Saving replaces that list; photos and notes stay with any book found again.</p>`:''}
+  <ol class="rev">${B.map((b,i)=>`<li class="${b.sure?'':'unsure'}"><span class="n">${i+1}</span><div class="f"><input data-i="${i}" data-k="title" value="${esc(b.title)}" placeholder="Title" aria-label="Title of book ${i+1}"><input data-i="${i}" data-k="author" value="${esc(b.author)}" placeholder="Author" aria-label="Author of book ${i+1}">${b.sure?'':'<small>Hard to read. Please check this one.</small>'}</div><button class="ic" data-rm="${i}" aria-label="Remove book ${i+1}">×</button></li>`).join('')}</ol>
+  <button class="btn" id="rv-add">Add a book Claude missed</button>
+  <div class="savebar"><button class="btn" id="rv-redo">Retake photo</button><button class="btn primary" id="rv-save">Save to shelf</button></div>`}
+async function saveScan(){const c=$('#sc-case').value.trim(),s=$('#sc-shelf').value.trim();
+  if(!c||!s){toast('Name the bookcase and the shelf first.');(c?$('#sc-shelf'):$('#sc-case')).focus();window.scrollTo({top:0,behavior:'smooth'});return}
+  const list=scan.books.filter(b=>b.title.trim());if(!list.length){toast('There are no books in the list to save.');return}
+  const btn=$('#rv-save');btn.disabled=true;btn.textContent='Saving…';
+  try{let photo=null;if(ready()){try{photo=await uploadPhoto(scan.full)}catch(e){toast('The shelf photo couldn’t be uploaded; the list is saved without it.')}}
+    const ex=existingShelf(),sid=ex?ex.id:nid(),old=ex?shelfBooks(sid):[],oldBy=new Map();
+    old.forEach(e=>{const k=norm(e[1].title);if(!oldBy.has(k))oldBy.set(k,e)});
+    setShelf(sid,{case:c,name:s,photo:photo||(ex&&ex.photo)||null,scanned:Date.now()});
+    const keep=new Set(),now=Date.now();
+    list.forEach((b,i)=>{const m=oldBy.get(norm(b.title));let id,p={};if(m&&!keep.has(m[0])){id=m[0];p=m[1];keep.add(id)}else id=nid()+i;
+      const hasX=num(b.x,null)!==null;
+      setBook(id,{title:b.title.trim(),author:b.author.trim(),shelf:sid,pos:i+1,x:hasX?b.x:null,w:hasX?b.w:null,y:hasX?b.y:null,h:hasX?b.h:null,photos:Array.isArray(p.photos)?p.photos:[],notes:String(p.notes||''),added:num(p.added,now)})});
+    old.filter(([id])=>!keep.has(id)).forEach(([id])=>rmBook(id));
+    commit();if(ex&&ex.photo&&photo&&ex.photo!==photo)deletePhoto(ex.photo);
+    const next=/\d+(?!.*\d)/.test(s)?s.replace(/\d+(?!.*\d)/,d=>String(+d+1)):'';
+    $('#sc-stage').innerHTML=`<div class="empty"><h2>Saved ${list.length} books</h2><p>${esc(c)} · ${esc(s)} is in your catalogue.</p><div class="pick" style="justify-content:center"><button class="btn primary" id="sc-next" data-next="${esc(next)}">Scan the next shelf</button><a class="btn" href="#shelves">See all books</a></div></div>`;
+    scan.books=[]}
+  catch(e){btn.disabled=false;btn.textContent='Save to shelf';toast('Couldn’t save. Try again.')}}
+
+/* ---------- Kindle import ---------- */
+const SNIPPET=`(async()=>{let t=null,out=[];do{const r=await fetch('/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize=50'+(t?'&paginationToken='+t:''),{credentials:'include'});const j=await r.json();(j.itemsList||[]).forEach(i=>out.push({title:i.title,author:(i.authors||[]).join('; '),asin:i.asin}));t=j.paginationToken}while(t);const s=JSON.stringify({kindle:out});try{copy(s);console.log(out.length+' books copied. Paste them into Shelf Finder.')}catch(e){console.log(s)}})()`;
+let kinFound=[];
+function openKindle(){openModal(`<h2 class="bt" style="margin-bottom:6px">Import your Kindle library</h2><p class="muted" style="margin-top:0">Your Kindle books become their own shelf, kept apart from your physical shelves but included in the full list and in search.</p>
+  <details class="how" open><summary>Easiest: from Kindle on the web (on your Mac)</summary><ol>
+  <li>On your Mac, open <b>read.amazon.ca</b> (or read.amazon.com, wherever your Kindle account is) and sign in, so you see your library.</li>
+  <li>Open the browser’s console. Safari: turn on <i>Settings › Advanced › Show features for web developers</i>, then <i>Develop › Show JavaScript Console</i>. Chrome: <i>View › Developer › JavaScript Console</i>.</li>
+  <li>Paste this one line and press Return. It reads only your book list and copies it to the clipboard.<pre id="snip">${esc(SNIPPET)}</pre><button class="btn sm" id="copy-snip">Copy this line</button></li>
+  <li>Come back here and paste into the box below.</li></ol></details>
+  <details class="how"><summary>Other ways</summary><ol>
+  <li>A CSV file with Title and Author columns: a Goodreads export, or one from a Kindle exporter extension.</li>
+  <li>The older Kindle app for Mac kept a file named <code>KindleSyncMetadataCache.xml</code> in <code>~/Library/Application Support/Kindle/Cache/</code>. You can choose it below if you have it.</li>
+  <li>Text copied from Amazon’s <i>Manage Your Content and Devices</i> page. Claude tidies it into titles and authors (this uses your API key).</li></ol></details>
+  <label class="f" style="margin-top:14px">Paste your list<textarea id="kin-text" style="min-height:140px" placeholder="Paste the copied list here"></textarea></label>
+  <div class="pick"><label class="btn">Choose a file<input class="vh" type="file" accept=".csv,.tsv,.txt,.json,.xml,text/*" id="kin-file"></label><button class="btn primary" id="kin-parse">Read the list</button></div>
+  <div id="kin-out"></div>`)}
+function cleanAuthor(a){return String(a||'').split(/\s*[;:]\s*/).map(x=>x.trim()).filter(Boolean).map(x=>/^[^,]+,\s*[^,]+$/.test(x)?x.replace(/^([^,]+),\s*(.+)$/,'$2 $1'):x).join(', ')}
+function parseCSV(t){const first=t.split(/\r?\n/)[0]||'',d=(first.match(/\t/g)||[]).length>(first.match(/,/g)||[]).length?'\t':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function quickParse(text){const t=text.trim();if(!t)return null;
+  if(/^[\[{]/.test(t)){try{const j=JSON.parse(t);const arr=Array.isArray(j)?j:Array.isArray(j.kindle)?j.kindle:Array.isArray(j.books)?j.books:null;
+    if(arr)return arr.filter(x=>x&&x.title).map(x=>({title:String(x.title).trim(),author:cleanAuthor(Array.isArray(x.authors)?x.authors.join('; '):x.author)}))}catch(e){}}
+  if(/<meta_data>/i.test(t)){const doc=new DOMParser().parseFromString(t,'application/xml');
+    return [...doc.getElementsByTagName('meta_data')].map(m=>({title:(m.getElementsByTagName('title')[0]||{}).textContent||'',author:cleanAuthor([...m.getElementsByTagName('author')].map(a=>a.textContent).join('; '))})).filter(x=>x.title.trim())}
+  const rows=parseCSV(t);if(rows.length>1){const h=rows[0].map(x=>x.trim().toLowerCase());const ti=h.findIndex(x=>x==='title'||x.includes('title')),ai=h.findIndex(x=>x==='author'||x==='authors'||x.includes('author'));
+    if(ti>=0)return rows.slice(1).map(r=>({title:String(r[ti]||'').trim(),author:ai>=0?cleanAuthor(r[ai]):''})).filter(x=>x.title)}
+  return null}
+async function kinParse(){const text=$('#kin-text').value,out=$('#kin-out');if(!text.trim()){toast('Paste your list or choose a file first.');return}
+  let found=quickParse(text);
+  if(!found){if(!cfg.apiKey){out.innerHTML=note('That doesn’t look like a CSV or a Kindle export. To have Claude tidy pasted text, add your Anthropic API key in Settings.');return}
+    const lines=text.split(/\r?\n/).filter(l=>l.trim()),chunks=[];for(let i=0;i<lines.length;i+=120)chunks.push(lines.slice(i,i+120).join('\n'));
+    ctl=new AbortController();found=[];
+    try{for(let i=0;i<chunks.length;i++){out.innerHTML=`<div class="reading"><span class="spin"></span><p>Claude is tidying the list${chunks.length>1?`, part ${i+1} of ${chunks.length}`:''}…</p><button class="btn" id="rd-stop">Stop</button></div>`;
+      const r=parseJSON(await askClaude(`Below is text copied from a list of someone's Kindle books (it may include dates, buttons, prices or other page clutter). Extract every book. For each give "title" (as printed, keeping any subtitle) and "author" (as "First Last"; "" if not shown). Ignore anything that is not a book. Reply with only JSON: {"books":[{"title":"Knowing God","author":"J. I. Packer"}]}\n\nTEXT:\n${chunks[i]}`,[],ctl.signal));
+      (Array.isArray(r&&r.books)?r.books:[]).forEach(b=>{if(b&&b.title)found.push({title:String(b.title).trim(),author:cleanAuthor(b.author)})})}}
+    catch(e){out.innerHTML=note(why(e));if(!found.length)return}}
+  const have=new Set(shelfBooks(KIN).map(([,b])=>norm(b.title))),seen=new Set();
+  kinFound=found.filter(b=>{const k=norm(b.title);if(!k||have.has(k)||seen.has(k))return false;seen.add(k);return true});
+  const skipped=found.length-kinFound.length;
+  out.innerHTML=kinFound.length?`<h3 class="lbl">Found ${found.length} book${found.length===1?'':'s'}${skipped?`; ${skipped} already on your Kindle shelf or repeated`:''}</h3><ol class="blist">${kinFound.slice(0,12).map(b=>`<li>${esc(b.title)}${b.author?` <span class="muted">· ${esc(b.author)}</span>`:''}</li>`).join('')}</ol>${kinFound.length>12?`<p class="muted">…and ${kinFound.length-12} more.</p>`:''}<div class="savebar"><span></span><button class="btn primary" id="kin-save">Add ${kinFound.length} to Kindle shelf</button></div>`
+    :note(found.length?'Every book in that list is already on your Kindle shelf.':'No books could be read from that. Check what you pasted.')}
+function kinSave(){if(!kinFound.length)return;if(!shelf(KIN))setShelf(KIN,{kind:'kindle',case:'Kindle',name:'Kindle library',photo:null});const now=Date.now();
+  kinFound.forEach((b,i)=>setBook(nid()+i,{title:b.title,author:b.author,shelf:KIN,pos:null,x:null,w:null,y:null,h:null,photos:[],notes:'',added:now}));
+  const n=kinFound.length;kinFound=[];commit();closeModal();toast(`Added ${n} Kindle book${n===1?'':'s'}.`);seg='shelf';ls.set('sf-seg',seg);location.hash='shelves';renderShelves()}
+
+/* ---------- Book sheet ---------- */
+let cur=null,pend=[];
+function openModal(html){$('#m-body').innerHTML=html;$('#modal').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden';hydrate($('#m-body'))}
+function closeModal(){$('#modal').hidden=true;document.body.style.overflow='';cur=null;pend.forEach(p=>URL.revokeObjectURL(p.url));pend=[];if(ctl)ctl.abort()}
+function fields(b,id){const o=id?ordinal(id,b):null;
+  return `<div class="fl"><label class="f">Title<input id="f-title" value="${esc(b.title||'')}"></label><label class="f">Author<input id="f-author" value="${esc(b.author||'')}"></label>
+  <label class="f">Shelf<select id="f-shelf"><option value="">Not on a shelf yet</option>${shelves().sort(sortShelf).map(([sid,s])=>`<option value="${esc(sid)}"${sid===b.shelf?' selected':''}>${sid===KIN?'Kindle library':esc(s.case)+' · '+esc(s.name)}</option>`).join('')}</select></label>
+  <label class="f">Position from the left (physical shelves)<input id="f-pos" type="number" min="1" inputmode="numeric" value="${o?o.n:''}" placeholder="Leave blank to put it at the end"></label>
+  <label class="f">Notes<textarea id="f-notes" placeholder="Lent to…, edition, why you bought it">${esc(b.notes||'')}</textarea></label></div>`}
+function placeAt(sid,n,skip){if(sid===KIN)return{pos:null,x:null,w:null,y:null,h:null};const L=shelfBooks(sid).filter(e=>e[0]!==skip);n=clamp(n||L.length+1,1,L.length+1);
+  const pb=L[n-2],nb=L[n-1],a=pb?num(pb[1].pos,0):0,b=nb?num(nb[1].pos,a+2):a+2;
+  const xs=[pb,nb].filter(e=>e&&num(e[1].x,null)!==null).map(e=>e[1]);let pl={x:null,w:null,y:null,h:null};
+  if(xs.length===2)pl={x:(xs[0].x+xs[1].x)/2,w:Math.min(num(xs[0].w,.03),num(xs[1].w,.03)),y:(xs[0].y+xs[1].y)/2,h:Math.max(num(xs[0].h,.8),num(xs[1].h,.8))};
+  else if(xs.length===1){const e=xs[0],w=num(e.w,.03);pl={x:clamp(e.x+(pb&&e===pb[1]?w:-w),0,1),w,y:e.y,h:e.h}}
+  return{pos:(a+b)/2,...pl}}
+function readFields(){return{title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),shelf:$('#f-shelf').value,pos:parseInt($('#f-pos').value)||0,notes:$('#f-notes').value.trim()}}
+function openBook(id){const b=lib.books[id];if(!b)return;cur=id;const sh=shelf(b.shelf),o=ordinal(id,b);
+  const ph=Array.isArray(b.photos)?b.photos.filter(okId):[];
+  openModal(`<p class="lbl" style="margin-top:0">${isKin(b)?'<span style="color:var(--kin)">On your Kindle</span>':esc(loc(b))}</p><h2 class="bt">${esc(b.title||'Untitled')}</h2>${b.author?`<p class="a">${esc(b.author)}</p>`:''}
+  ${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} on this shelf</p>`:''}${!isKin(b)&&sh&&sh.photo?shot(sh,b):''}
+  ${b.notes?`<h3 class="lbl">Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(b.notes)}</p>`:''}
+  <h3 class="lbl">Your photos of this book</h3><div class="gal">${ph.map(p=>pimg(p,'Photo of '+(b.title||'book'),'loading="lazy"')).join('')}</div>${ph.length?'':'<p class="muted" style="margin:0">None yet. Add the cover, the spine, or a page you want to remember.</p>'}
+  ${ready()?`<div class="pick"><label class="btn">Take photo<input class="vh" type="file" accept="image/*" capture="environment" id="bp-cam"></label><label class="btn">Choose photos<input class="vh" type="file" accept="image/*" multiple id="bp-lib"></label></div>`:'<p class="muted">Set up GitHub sync in Settings to add photos.</p>'}
+  <details class="edit"><summary>Edit details</summary>${fields(b,id)}<div class="savebar"><button class="btn danger" id="bk-del">Delete book</button><button class="btn primary" id="bk-save">Save changes</button></div></details>`)}
+async function addBookPhotos(files){const id=cur;if(!lib.books[id]||!files.length)return;toast(`Uploading ${files.length} photo${files.length>1?'s':''}…`);
+  try{const ids=[];for(const f of files)ids.push(await uploadPhoto(await shrink(f)));const b=lib.books[id];if(!b)return;
+    setBook(id,{...b,photos:[...(Array.isArray(b.photos)?b.photos:[]),...ids]});commit();toast('Photo saved.');if(cur===id)openBook(id)}
+  catch(e){toast(e.status===401?'GitHub rejected your token. Check Settings.':'Couldn’t upload that photo. Check your connection.')}}
+function saveBook(){const id=cur,b=lib.books[id];if(!b)return;const f=readFields();if(!f.title){toast('A book needs a title.');return}
+  const o=ordinal(id,b),moved=f.shelf!==b.shelf||(f.shelf&&f.pos&&o&&f.pos!==o.n);const up={...b,title:f.title,author:f.author,notes:f.notes,shelf:f.shelf};
+  if(moved)Object.assign(up,f.shelf?placeAt(f.shelf,f.pos,id):{pos:null,x:null,w:null,y:null,h:null});
+  setBook(id,up);commit();toast('Saved.');openBook(id)}
+function deleteBook(){const id=cur,b=lib.books[id];if(!b)return;rmBook(id);commit();(Array.isArray(b.photos)?b.photos:[]).forEach(deletePhoto);closeModal();toast('Book deleted.')}
+function openAdd(sid){openModal(`<h2 class="bt" style="margin-bottom:6px">Add a book</h2><p class="muted" style="margin-top:0">Snap the cover or spine and Claude can fill in the title for you.</p>
+  <div class="pick"><label class="btn">Take photo<input class="vh" type="file" accept="image/*" capture="environment" id="ad-cam"></label><label class="btn">Choose photos<input class="vh" type="file" accept="image/*" multiple id="ad-lib"></label><button class="btn" id="ad-read" hidden>Fill in title from photo</button></div><div class="gal" id="ad-gal" style="margin-bottom:14px"></div>
+  ${fields({shelf:sid||''})}<div class="savebar"><span></span><button class="btn primary" id="ad-save">Add book</button></div>`)}
+function addPending(files){for(const f of files)pend.push({file:f,url:URL.createObjectURL(f)});$('#ad-gal').innerHTML=pend.map(p=>`<img src="${p.url}" alt="New photo">`).join('');$('#ad-read').hidden=!pend.length}
+async function readCover(){const btn=$('#ad-read');btn.disabled=true;btn.textContent='Reading…';ctl=new AbortController();
+  try{const imgs=await Promise.all(pend.slice(0,4).map(p=>shrink(p.file,1568)));
+    const r=parseJSON(await askClaude('These photos show one book (cover, spine or title page). Read its title and author exactly as printed, in normal title case. Reply with only JSON like {"title":"Knowing God","author":"J. I. Packer"}. Use "" for anything you cannot read.',imgs,ctl.signal));
+    if(r&&r.title&&$('#f-title'))$('#f-title').value=String(r.title);if(r&&r.author&&$('#f-author'))$('#f-author').value=String(r.author);if(!(r&&r.title))toast('Claude couldn’t make out the title. Type it in.')}
+  catch(e){toast(why(e))}if(btn.isConnected){btn.disabled=false;btn.textContent='Fill in title from photo'}}
+async function saveNew(){const f=readFields();if(!f.title){toast('A book needs a title.');$('#f-title').focus();return}
+  const btn=$('#ad-save');btn.disabled=true;btn.textContent='Saving…';
+  try{const ids=[];if(pend.length){if(!ready())toast('Photos need GitHub sync; the book is saved without them.');else for(const p of pend)ids.push(await uploadPhoto(await shrink(p.file)))}
+    const pl=f.shelf?placeAt(f.shelf,f.pos):{pos:null,x:null,w:null,y:null,h:null};
+    setBook(nid(),{title:f.title,author:f.author,notes:f.notes,shelf:f.shelf,...pl,photos:ids,added:Date.now()});commit();closeModal();toast(`Added “${f.title}”.`)}
+  catch(e){btn.disabled=false;btn.textContent='Add book';toast('Couldn’t upload the photos. Try again.')}}
+function deleteShelf(sid){const L=shelfBooks(sid),s=shelf(sid);L.forEach(([id])=>rmBook(id));rmShelf(sid);commit();
+  if(s&&s.photo)deletePhoto(s.photo);L.forEach(([,b])=>(Array.isArray(b.photos)?b.photos:[]).forEach(deletePhoto));toast(sid===KIN?'Kindle shelf removed.':'Shelf removed.')}
+function arm(btn,label,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed='1';const t=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},4000)}
+
+/* ---------- Settings sheet ---------- */
+function openSettings(){openModal(`<h2 class="bt" style="margin-bottom:6px">Settings</h2><p class="muted" style="margin-top:0">These are saved only in this browser on this device. Enter the same details on your iPhone and your Mac.</p>
+  <h3 class="lbl">Sync with a private GitHub repo</h3>
+  <details class="how"><summary>How to set this up</summary><ol>
+  <li>On github.com, create a new <b>private</b> repository, for example <code>my-bookshelf</code>. Tick “Add a README” so it isn’t empty.</li>
+  <li>Go to <i>Settings › Developer settings › Personal access tokens › Fine-grained tokens</i> and generate a token. Under Repository access choose <i>Only select repositories</i> and pick that repo. Under Permissions set <b>Contents</b> to <b>Read and write</b>. Set the longest expiry you’re comfortable with.</li>
+  <li>Paste the token and the repo name below, then tap Test and save.</li></ol></details>
+  <div class="fl"><label class="f">Repository (owner/name)<input id="s-repo" value="${esc(cfg.ghRepo||'')}" placeholder="yourname/my-bookshelf" autocapitalize="off" autocorrect="off"></label>
+  <label class="f">GitHub token<input id="s-token" type="password" value="${esc(cfg.ghToken||'')}" placeholder="github_pat_…" autocomplete="off"></label></div>
+  <h3 class="lbl">Claude, for reading spines and covers</h3>
+  <div class="fl"><label class="f">Anthropic API key<input id="s-key" type="password" value="${esc(cfg.apiKey||'')}" placeholder="sk-ant-…" autocomplete="off"></label>
+  <label class="f">Model<input id="s-model" value="${esc(cfg.model||'claude-sonnet-5-5')}" autocapitalize="off" autocorrect="off"></label></div>
+  <p class="muted" style="font-size:14px">Get a key at console.anthropic.com. Each shelf photo is one request, billed to your API account.</p>
+  <div class="savebar"><button class="btn danger" id="s-forget">Forget keys on this device</button><button class="btn primary" id="s-save">Test and save</button></div>
+  <p id="s-msg"></p>
+  <h3 class="lbl">Backup</h3><div class="pick"><button class="btn" id="s-sync">Sync now</button><button class="btn" id="s-backup">Download a backup (.json)</button></div>`)}
+async function saveSettings(){const c={...cfg,ghRepo:$('#s-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),ghToken:$('#s-token').value.trim(),apiKey:$('#s-key').value.trim(),model:$('#s-model').value.trim()||'claude-sonnet-5-5'};
+  const msg=$('#s-msg');msg.textContent='Checking…';
+  if(c.ghRepo&&c.ghToken){if(!/^[\w.-]+\/[\w.-]+$/.test(c.ghRepo)){msg.textContent='The repository should look like yourname/my-bookshelf.';return}
+    try{const r=await fetch(`https://api.github.com/repos/${c.ghRepo}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.ghToken,Accept:'application/vnd.github+json'}});
+      if(r.status===401){msg.textContent='GitHub rejected that token.';return}if(!r.ok){msg.textContent='GitHub can’t find that repo with this token. Check the name and the token’s repository access.';return}
+      const j=await r.json();c.branch=j.default_branch||'main';if(j.permissions&&j.permissions.push===false){msg.textContent='This token can read the repo but not write to it. Give it Contents: Read and write.';return}}
+    catch(e){msg.textContent='Couldn’t reach GitHub. Check your connection.';return}}
+  const repoChanged=c.ghRepo!==cfg.ghRepo;cfg=c;ls.set('sf-cfg',cfg);if(repoChanged){sha=null;ls.set('sf-sha',null)}
+  msg.textContent=ready()?'Saved. Syncing your library…':'Saved on this device. Add a repo and token to sync.';refresh();if(ready()){await sync();msg.textContent=syncState==='ok'?'Connected and synced.':'Saved, but sync failed: '+($('#sync').title||'')}}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lib,null,1)],{type:'application/json'}));a.download='shelf-finder-backup.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-book],img,#modal,#lb');if(!t)return;
+  if(t.id==='modal'&&e.target===t||t.id==='m-x')return closeModal();
+  if(t.id==='lb'){t.hidden=true;return}
+  if(t.matches('.gal img')&&t.src){const lb=$('#lb');lb.querySelector('img').src=t.src;lb.hidden=false;return}
+  if(t.dataset.book){openBook(t.dataset.book);return}
+  if(t.dataset.rm!==undefined){scan.books.splice(+t.dataset.rm,1);renderReview();return}
+  if(t.dataset.rescan){const s=shelf(t.dataset.rescan);if(s){$('#sc-case').value=s.case;$('#sc-shelf').value=s.name;$('#sc-stage').innerHTML='';location.hash='scan'}return}
+  if(t.dataset.addto){openAdd(t.dataset.addto);return}
+  if(t.dataset.delshelf){const n=shelfBooks(t.dataset.delshelf).length;arm(t,`Tap again to remove it and its ${n} book${n===1?'':'s'}`,()=>deleteShelf(t.dataset.delshelf));return}
+  switch(t.id){
+    case 'sync':return ready()?sync():openSettings();
+    case 'open-settings':case 'go-settings':return openSettings();
+    case 's-save':return saveSettings();
+    case 's-forget':return arm(t,'Tap again to forget',()=>{cfg={};ls.set('sf-cfg',cfg);closeModal();status('off');refresh();toast('Keys removed from this device.')});
+    case 's-sync':return sync();
+    case 's-backup':return backup();
+    case 'seg-all':seg='all';ls.set('sf-seg',seg);return renderShelves();
+    case 'seg-shelf':seg='shelf';ls.set('sf-seg',seg);return renderShelves();
+    case 'kin-import':case 'kin-import2':case 'kin-import3':return openKindle();
+    case 'copy-snip':navigator.clipboard.writeText(SNIPPET).then(()=>toast('Copied.'),()=>toast('Select the line and copy it instead.'));return;
+    case 'kin-parse':return kinParse();
+    case 'kin-save':return kinSave();
+    case 'add-book':return openAdd('');
+    case 'rd-stop':ctl&&ctl.abort();return;
+    case 'rv-retry':return readSpines();
+    case 'rv-manual':scan.books=[{title:'',author:'',x:null,sure:true}];renderReview();return;
+    case 'rv-add':{scan.books.push({title:'',author:'',x:null,sure:true});renderReview();const ins=document.querySelectorAll('.rev input[data-k=title]');ins[ins.length-1].focus();return}
+    case 'rv-redo':$('#sc-stage').innerHTML='';$('#sc-cam').click();return;
+    case 'rv-save':return saveScan();
+    case 'sc-next':$('#sc-shelf').value=t.dataset.next||'';$('#sc-stage').innerHTML='';window.scrollTo({top:0});$('#sc-shelf').focus();return;
+    case 'bk-save':return saveBook();
+    case 'bk-del':return arm(t,'Tap again to delete',deleteBook);
+    case 'ad-read':return readCover();
+    case 'ad-save':return saveNew()}});
+document.addEventListener('change',e=>{const t=e.target,fs=t.files?[...t.files]:[];if(!fs.length)return;
+  if(t.id==='sc-cam'||t.id==='sc-lib')onPick(fs[0]);else if(t.id==='bp-cam'||t.id==='bp-lib')addBookPhotos(fs);else if(t.id==='ad-cam'||t.id==='ad-lib')addPending(fs);
+  else if(t.id==='kin-file')fs[0].text().then(x=>{$('#kin-text').value=x;kinParse()});t.value=''});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')renderResults();else if(t.dataset.i!==undefined&&scan.books[+t.dataset.i])scan.books[+t.dataset.i][t.dataset.k]=t.value;
+  else if((t.id==='sc-case'||t.id==='sc-shelf')&&scan.books.length&&$('.rev')){const ex=existingShelf(),w=$('#sc-stage .warn');if(!!ex!==!!w)renderReview()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(!$('#modal').hidden)closeModal()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready()&&Date.now()-lastSync>15000)sync()});
+const views=['find','scan','shelves'];
+function route(){let v=location.hash.slice(1);if(!views.includes(v))v='find';views.forEach(k=>{$('#v-'+k).hidden=k!==v;$(`.tabs a[href="#${k}"]`).setAttribute('aria-current',k===v?'page':'false')});window.scrollTo({top:0})}
+window.addEventListener('hashchange',route);route();
+refresh();if(ready()){status(ls.get('sf-dirty',false)?'pending':'ok');sync()}else status('off');
+}
+</script>
+</body>
+</html>
