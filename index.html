@@ -50,8 +50,8 @@ h2.vt{font:700 30px/1.1 Literata,Georgia,serif;margin-bottom:6px}
 .pick{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .shot{position:relative;width:fit-content;max-width:100%;min-width:120px;min-height:80px;margin:0 auto;overflow:hidden;border-radius:10px;background:#000}
 .shot img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}
-.hl{position:absolute;border:4px solid #e0261b;border-radius:6px;box-shadow:0 0 0 3000px rgba(0,0,0,.5);animation:pulse 1.4s ease-in-out 4}
-@keyframes pulse{50%{box-shadow:0 0 0 3px #fff,0 0 0 3000px rgba(0,0,0,.5)}}
+.hl{position:absolute;border:4px solid #e0261b;border-radius:6px;box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 3000px rgba(0,0,0,.62);animation:pulse 1.4s ease-in-out 4}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #fff,0 0 0 3000px rgba(0,0,0,.62)}}
 @media(prefers-reduced-motion:reduce){.hl,.spin{animation:none}}
 .cap{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 0}
 .mk{position:absolute;border:3px solid var(--acc);border-radius:5px;pointer-events:none}.mk span{position:absolute;left:50%;top:3px;transform:translateX(-50%);background:var(--acc);color:#fff;font:600 12px/20px Inter,sans-serif;min-width:20px;padding:0 4px;border-radius:10px;text-align:center}.mk.unsure{border-color:#e8a317}.mk.unsure span{background:#e8a317;color:#1a1c21}.mk.on{border-style:dashed}.shot.tap.placing{cursor:crosshair;outline:3px dashed var(--blue);outline-offset:3px}.shot .mk{box-shadow:none}
@@ -136,38 +136,42 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .lb[hidden]{display:none}.lb img{max-width:100%;max-height:100%}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2.5px dashed var(--blue);border-radius:16px;padding:30px 18px;background:var(--card);color:var(--ink);cursor:pointer;margin:6px 0 4px}
+.drop:hover{background:light-dark(#eaf0fa,#1d2433)}.drop b{font:700 22px/1.2 Literata,Georgia,serif}.drop span{color:var(--mut);font-size:15px}.drop svg{color:var(--blue)}
+.dropov{position:fixed;inset:0;z-index:40;background:rgba(29,58,107,.88);display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none}
+.dropov[hidden]{display:none}.dropov div{display:flex;flex-direction:column;align-items:center;gap:14px;border:3px dashed #fff;border-radius:20px;padding:50px 60px}.dropov b{font:700 26px Literata,Georgia,serif}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:0;border-radius:14px;padding:12px;cursor:pointer;color:inherit;font:inherit}
+.card:hover{outline:2px solid var(--blue)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;height:70px;border-radius:8px;overflow:hidden;background:var(--line);margin-bottom:4px}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}.thumbs img:only-child{grid-column:1/-1}
+.thumbs.kt{display:flex;align-items:center;justify-content:center;color:var(--kin);background:light-dark(#e3f3f2,#16302f)}
+.cn{font:700 19px/1.2 Literata,Georgia,serif}.cs{color:var(--mut);font-size:14px}.card.add .cn{color:var(--kin)}
+.back{background:none;border:0;color:var(--blue);font:600 15px Inter,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
+.phs{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+@media(max-width:560px){.phs{grid-template-columns:1fr}}
+.pht{border:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden;cursor:zoom-in;height:110px}.pht img{width:100%;height:100%;object-fit:cover;display:block}
+.phb h3{font:700 18px Literata,Georgia,serif}
+.chk{font-style:normal;font-size:12px;font-weight:600;background:#fbe7b5;color:#6b4a00;border-radius:10px;padding:1px 8px}
+.jobbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(720px,calc(100% - 24px));background:var(--band);color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:25;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.jobbar[hidden]{display:none}.jobbar .jt{flex:1;min-width:0}.jobbar p{margin:2px 0 0;font-size:14px;opacity:.85}.jobbar .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.jobbar .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:3px}
+.lk-inline{background:none;border:0;padding:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
-<header class="top"><h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8.5" y="2" width="4" height="18" rx="1"/><path d="M14.5 5.5l3.8-1 3 14.5-3.8 1z"/></svg>Shelf Finder</h1>
+<header class="top"><h1 id="go-home-title" style="cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8.5" y="2" width="4" height="18" rx="1"/><path d="M14.5 5.5l3.8-1 3 14.5-3.8 1z"/></svg>Shelf Finder</h1>
 <div class="tr"><p id="count"></p><button class="pill" id="sync">Set up sync</button><button class="gear" id="open-settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <main>
-<section id="v-find">
-  <div class="sband"><label class="searchbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Type a title, author or word" autocomplete="off" aria-label="Find a book"></label></div>
-  <div class="wrap" id="results"></div>
-</section>
-<section id="v-scan" hidden><div class="wrap">
-  <h2 class="vt">Scan a shelf</h2>
-  <p class="muted">Choose one or more photos, one shelf per photo: straight on, spines filling the frame, good light. The app reads the spines on this device, for free, then lists the books and remembers where each one sits.</p>
-  <div class="loc">
-    <label>Bookcase or room<input id="sc-case" list="cases" placeholder="Study, left bookcase" autocomplete="off"></label>
-    <label>Shelf<input id="sc-shelf" list="shelfnames" placeholder="Shelf 1 (top)" autocomplete="off"></label>
-  </div>
-  <datalist id="cases"></datalist><datalist id="shelfnames"></datalist>
-  <div class="pick"><label class="btn primary">Choose shelf photos<input class="vh" type="file" accept="image/*" multiple id="sc-lib"></label><label class="btn">Take one now<input class="vh" type="file" accept="image/*" capture="environment" id="sc-cam"></label></div>
-  <div id="sc-stage"></div>
-</div></section>
-<section id="v-shelves" hidden><div class="wrap">
-  <div class="rowh"><h2 class="vt">Books</h2><div class="pick" style="margin:0"><button class="btn sm" id="exp-open">Export list</button><button class="btn sm" id="kin-import">Import Kindle list</button><button class="btn sm" id="add-book">Add a book</button></div></div>
-  <div class="seg" role="group" aria-label="View"><button id="seg-all" aria-pressed="true">All books</button><button id="seg-shelf" aria-pressed="false">By shelf</button></div>
-  <div id="shelves"></div>
-</div></section>
+  <div class="sband"><label class="searchbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Find a book: title, author or word" autocomplete="off" aria-label="Find a book"></label></div>
+  <div class="wrap" id="view"></div>
 </main>
-<nav class="tabs" aria-label="Sections">
-  <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
-  <a href="#scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan shelf</a>
-  <a href="#shelves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M5 20V6h3v14M10 20V4h3v16M15 20l2-13 3 .5-2 12.5"/></svg>Books</a>
-</nav>
+<input class="vh" type="file" accept="image/*" multiple id="add-photos" aria-label="Add shelf photos">
+<div id="dropov" class="dropov" hidden><div><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drop to add these shelf photos</b></div></div>
+<div id="jobbar" class="jobbar" hidden role="status" aria-live="polite"></div>
 <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><button class="x" id="m-x" aria-label="Close">×</button><div id="m-body"></div></div></div>
 <div id="lb" class="lb" hidden><img alt=""></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -309,112 +313,101 @@ function featured(id,b){const sh=shelf(b.shelf),o=ordinal(id,b),t=norm(b.title);
   const alsoK=!isKin(b)&&books().some(([i,x])=>i!==id&&isKin(x)&&norm(x.title)===t);
   const pic=isKin(b)?`<div class="kcard">${kinIcon}<span>This one is in your Kindle library, not on a shelf.</span></div>`:sh&&sh.photo?shot(sh,b):'';
   return `<article class="feat">${pic}<div class="ft"><h2>${esc(b.title||'Untitled')}</h2>${b.author?`<p class="a">${esc(b.author)}</p>`:''}
-  ${isKin(b)?'':`<p class="where big">${sh?`<b>${esc(sh.case)}</b> · ${esc(sh.name)}`:'Not on a shelf yet'}</p>`}${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} on that shelf</p>`:''}
+  ${isKin(b)?'':`<p class="where big">${sh?`<b>${esc(sh.case)}</b> · ${esc(sh.name)}`:'Not on a shelf yet'}</p>`}${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} in that photo</p>`:''}
   ${alsoK?'<p class="where"><span class="k">You also have it on your Kindle</span></p>':''}<p><button class="btn" data-book="${esc(id)}">Open book</button></p></div></article>`}
-function setupCard(){return `<div class="empty"><h2>Welcome to Shelf Finder</h2><p>Connect a private GitHub repo so your iPhone and Mac share the same list. Everything in this app is free: no API keys, no charges.</p><button class="btn primary" id="go-settings">Set up</button></div>`}
-function renderResults(){const box=$('#results'),q=$('#q').value.trim();
-  if(!books().length){box.innerHTML=ready()?`<div class="empty"><h2>No books yet</h2><p>Photograph a shelf, copy the spines with Live Text, and the app lists each book and remembers where it sits. You can also bring in your Kindle library as its own shelf.</p><div class="pick" style="justify-content:center"><a class="btn primary" href="#scan">Scan your first shelf</a><button class="btn" id="kin-import2">Import Kindle list</button></div></div>`:setupCard();return}
-  if(!q){const rec=books().sort((a,b)=>num(b[1].added,0)-num(a[1].added,0)).slice(0,6);
-    box.innerHTML=`<p class="muted">Type above to find any book on your shelves or your Kindle.</p><h3 class="lbl">Recently added</h3>`+rec.map(e=>item(...e)).join('');return}
-  const r=search(q);
+function renderResults(box,q){const r=search(q);
   if(!r.length){box.innerHTML=`<div class="empty"><p>Nothing matches “${esc(q)}”.</p><p class="muted">Try one distinctive word from the title, or the author’s surname.</p></div>`;return}
   box.innerHTML=featured(r[0].id,r[0].b)+(r.length>1?`<h3 class="lbl">${r.length-1} more match${r.length>2?'es':''}</h3>`+r.slice(1).map(x=>item(x.id,x.b)).join(''):'');hydrate(box)}
 
-/* ---------- Books: total list and by shelf ---------- */
-let seg=ls.get('sf-seg','all');
+/* ---------- Lists (a list = the photos you added together, e.g. "Study") ---------- */
+const touch=matchMedia('(pointer:coarse)').matches;
+let view={k:'home'};
+function go(v){view=v;$('#q').value='';render();window.scrollTo({top:0})}
+function lists(){const m=new Map();for(const [id,s] of shelves()){if(id===KIN)continue;const k=String(s.case||'My Books');if(!m.has(k))m.set(k,[]);m.get(k).push([id,s])}
+  for(const a of m.values())a.sort((x,y)=>String(x[1].name).localeCompare(String(y[1].name),undefined,{numeric:true}));return[...m].sort((a,b)=>a[0].localeCompare(b[0]))}
+function listShelves(name){const e=lists().find(l=>l[0]===name);return e?e[1]:[]}
+function listBooks(name){const ids=new Set(listShelves(name).map(e=>e[0]));return books().filter(([,b])=>ids.has(b.shelf))}
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const dropZone=list=>`<label class="drop" for="add-photos"${list?` data-target="${esc(list)}"`:''}><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>${touch?'Add shelf photos':'Drop shelf photos here'}</b><span>${touch?'Tap to choose from your photos':'or click to choose them'} · one shelf per photo${list?` · they’ll go into “${esc(list)}”`:''}</span></label>`;
+function renderHome(box){const L=lists(),K=shelf(KIN),kn=K?shelfBooks(KIN).length:0;
+  box.innerHTML=`${dropZone()}
+  ${!ready()?`<p class="muted" style="font-size:14px">Your books are kept on this device only. To see them on your iPhone and Mac, <button class="lk-inline" id="go-settings">set up sync</button>.</p>`:''}
+  <h3 class="lbl">Your lists</h3>
+  <div class="cards">${L.map(([name,arr])=>{const n=listBooks(name).length,ph=arr.filter(e=>e[1].photo).slice(0,4);
+    return `<button class="card" data-list="${esc(name)}"><span class="thumbs">${ph.map(e=>pimg(e[1].photo,'','loading="lazy"')).join('')}</span><span class="cn">${esc(name)}</span><span class="cs">${plural(n,'book')} · ${plural(arr.length,'photo')}</span></button>`}).join('')}
+   ${K?`<button class="card" data-list="${KIN}"><span class="thumbs kt">${kinIcon}</span><span class="cn">Kindle</span><span class="cs">${plural(kn,'book')}</span></button>`
+      :`<button class="card add" id="kin-import"><span class="thumbs kt">${kinIcon}</span><span class="cn">Add my Kindle books</span><span class="cs">Bring in your Kindle library as its own list</span></button>`}</div>
+  ${books().length?`<div class="pick" style="margin-top:20px"><button class="btn" id="go-all">All books, A to Z</button><button class="btn" id="exp-open">Export to Word</button><button class="btn" id="add-book">Add a book by hand</button></div>`:''}`;hydrate(box)}
+const bookLi=([id,b])=>`<li><button class="lk" data-book="${esc(id)}"><span>${esc(b.title||'Untitled')}</span>${b.author?`<small>${esc(b.author)}</small>`:''}${b.check?'<em class="chk">check</em>':''}</button></li>`;
+function renderList(box,name){if(name===KIN)return renderKindle(box);const arr=listShelves(name);if(!arr.length){view={k:'home'};return renderHome(box)}const n=listBooks(name).length,ck=listBooks(name).filter(([,b])=>b.check).length;
+  box.innerHTML=`<button class="back" id="go-home">‹ All lists</button><div class="rowh"><h2 class="vt">${esc(name)}</h2><div class="pick" style="margin:0"><button class="btn sm" id="ls-rename">Rename</button><button class="btn sm danger" id="ls-del">Delete list</button></div></div>
+  <p class="muted">${plural(n,'book')} from ${plural(arr.length,'photo')}. Tap a book to see where it is${ck?`; ${ck} marked <em class="chk">check</em> may need a quick fix`:''}.</p>
+  ${dropZone(name)}
+  ${arr.map(([sid,s])=>{const B=shelfBooks(sid);return `<section class="phs"><button class="pht" data-photo-open="${esc(sid)}" aria-label="Open the photo of ${esc(s.name)}">${s.photo?pimg(s.photo,s.name,'loading="lazy"'):'<span class="noimg"></span>'}</button><div><div class="rowh" style="margin:0"><h3 style="font:700 18px Literata,Georgia,serif">${esc(s.name)}</h3><span class="muted" style="font-size:14px">${plural(B.length,'book')}</span></div>
+    ${B.length?`<ol class="blist">${B.map(bookLi).join('')}</ol>`:'<p class="muted">No titles could be read from this photo. Add its books with Add a book, or remove the photo and try a clearer one.</p>'}
+    <div class="acts"><button class="btn sm" data-addto="${esc(sid)}">Add a book</button><button class="btn sm danger" data-delshelf="${esc(sid)}">Remove photo</button></div></div></section>`}).join('')}`;hydrate(box)}
+function renderKindle(box){const K=shelfBooks(KIN);if(!shelf(KIN)){view={k:'home'};return renderHome(box)}
+  box.innerHTML=`<button class="back" id="go-home">‹ All lists</button><div class="rowh"><h2 class="vt">Kindle</h2><div class="pick" style="margin:0"><button class="btn sm" id="kin-import">Bring in new Kindle books</button><button class="btn sm danger" data-delshelf="${KIN}">Remove Kindle list</button></div></div>
+  <p class="muted">${plural(K.length,'book')}, A to Z.</p><ol class="blist">${K.map(bookLi).join('')}</ol>`}
+function renderAll(box){box.innerHTML=`<button class="back" id="go-home">‹ All lists</button><div class="rowh"><h2 class="vt">All books</h2><button class="btn sm" id="exp-open">Export to Word</button></div><div id="tot"></div>`;renderTotal($('#tot'))}
 function renderTotal(box){const groups=new Map();
   for(const [id,b] of books()){const k=norm(b.title)||id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push([id,b])}
   const G=[...groups.values()].map(L=>{L.sort((a,b)=>isKin(a[1])-isKin(b[1]));return L}).sort((a,b)=>sortKey(a[0][1].title).localeCompare(sortKey(b[0][1].title)));
-  let last='',h=`<p class="muted">${G.length} different titles across your shelves and Kindle.</p>`;
+  let last='',h=`<p class="muted">${plural(G.length,'different title')} across your lists and Kindle.</p>`;
   for(const L of G){const [id,b]=L[0],k=(sortKey(b.title)[0]||'#').toUpperCase(),letter=/[A-Z]/.test(k)?k:'#';
     if(letter!==last){h+=`<h3 class="letter">${letter}</h3>`;last=letter}
     const chips=L.map(([i,x])=>`<span class="chip${isKin(x)?' k':''}">${isKin(x)?'Kindle':esc(loc(x))}</span>`).join('');
-    h+=`<button class="trow" data-book="${esc(id)}"><span class="tt">${esc(b.title||'Untitled')}</span>${b.author?`<span class="muted" style="font-size:14px">${esc(b.author)}</span>`:''}<span class="chips">${chips}</span></button>`}
+    h+=`<button class="trow" data-book="${esc(id)}"><span class="tt">${esc(b.title||'Untitled')}${b.check?' <em class="chk">check</em>':''}</span>${b.author?`<span class="muted" style="font-size:14px">${esc(b.author)}</span>`:''}<span class="chips">${chips}</span></button>`}
   box.innerHTML=h}
-function renderByShelf(box){const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.sid));
-  const groups=new Map();shelves().filter(([id])=>id!==KIN).sort(sortShelf).forEach(e=>{const k=String(e[1].case||'Unnamed');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
-  const loose=books().filter(([,b])=>!b.shelf||!shelf(b.shelf)).sort((a,b)=>String(a[1].title).localeCompare(String(b[1].title)));
-  const blist=L=>`<ol class="blist">${L.map(([id,b])=>`<li><button class="lk" data-book="${esc(id)}"><span>${esc(b.title||'Untitled')}</span>${b.author?`<small>${esc(b.author)}</small>`:''}</button></li>`).join('')}</ol>`;
-  const K=shelf(KIN),KL=K?shelfBooks(KIN):[];
-  box.innerHTML=[...groups].map(([c,arr])=>`<section class="case"><h3>${esc(c)}</h3>${arr.map(([sid,s])=>{const L=shelfBooks(sid);
-    return `<details class="shelf" data-sid="${esc(sid)}"${open.has(sid)?' open':''}><summary>${s.photo?pimg(s.photo,'','loading="lazy"'):'<span class="noimg"></span>'}<span class="sn"><b>${esc(s.name)}</b><small>${L.length} book${L.length===1?'':'s'} · tap to list</small></span></summary>${blist(L)}<div class="acts"><button class="btn sm" data-rescan="${esc(sid)}">Rescan shelf</button><button class="btn sm" data-addto="${esc(sid)}">Add a book here</button><button class="btn sm danger" data-delshelf="${esc(sid)}">Remove shelf</button></div></details>`}).join('')}</section>`).join('')
-   +(K?`<section class="case kin"><h3>${kinIcon}Kindle</h3><details class="shelf" data-sid="${KIN}"${open.has(KIN)?' open':''}><summary><span class="noimg">${kinIcon}</span><span class="sn"><b>Kindle library</b><small>${KL.length} book${KL.length===1?'':'s'} · tap to list</small></span></summary>${blist(KL)}<div class="acts"><button class="btn sm" id="kin-import3">Import again</button><button class="btn sm danger" data-delshelf="${KIN}">Remove Kindle shelf</button></div></details></section>`:'')
-   +(loose.length?`<section class="case"><h3>Not on a shelf yet</h3>${blist(loose)}</section>`:'')
-   ||`<div class="empty"><p>No shelves yet. Scan one, or import your Kindle list.</p><a class="btn primary" href="#scan">Scan a shelf</a></div>`;hydrate(box)}
-function renderShelves(){const box=$('#shelves');$('#seg-all').setAttribute('aria-pressed',seg==='all');$('#seg-shelf').setAttribute('aria-pressed',seg!=='all');
-  if(!books().length&&!shelves().length){box.innerHTML=`<div class="empty"><p>Nothing here yet. Scan a shelf, import your Kindle list, or add a book by hand.</p><a class="btn primary" href="#scan">Scan a shelf</a></div>`;return}
-  seg==='all'?renderTotal(box):renderByShelf(box)}
 function renderMeta(){const n=books().length,s=shelves().filter(([id])=>id!==KIN).length;
-  $('#count').textContent=n?`${n} book${n===1?'':'s'} · ${s} shel${s===1?'f':'ves'}${shelf(KIN)?' + Kindle':''}`:'';
-  const sh=shelves().filter(([id])=>id!==KIN).map(e=>e[1]);
-  $('#cases').innerHTML=[...new Set(sh.map(s=>String(s.case||'')))].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('');
-  $('#shelfnames').innerHTML=[...new Set(sh.map(s=>String(s.name||'')))].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join('')}
-function refresh(){renderMeta();renderResults();renderShelves()}
+  $('#count').textContent=n?`${plural(n,'book')} · ${plural(s,'photo')}${shelf(KIN)?' + Kindle':''}`:''}
+function render(){const box=$('#view'),q=$('#q').value.trim();if(q)return renderResults(box,q);
+  if(view.k==='list')return renderList(box,view.name);if(view.k==='all')return renderAll(box);renderHome(box)}
+function refresh(){renderMeta();render()}
+function openPhoto(sid){const s=shelf(sid);if(!s)return;const B=shelfBooks(sid);
+  const boxes=B.map(([,b],i)=>num(b.x,null)===null?'':`<div class="mk${b.check?' unsure':''}" style="left:${pct(b.x-num(b.w,.04)/2)};top:${pct(b.y-num(b.h,.8)/2)};width:${pct(num(b.w,.04))};height:${pct(num(b.h,.8))}"><span>${i+1}</span></div>`).join('');
+  openModal(`<p class="lbl" style="margin-top:0">${esc(s.case)}</p><h2 class="bt">${esc(s.name)}</h2><div class="shot" style="margin-top:12px">${pimg(s.photo,s.name)}${boxes}</div>
+  <ol class="blist" style="margin-top:12px">${B.map(bookLi).join('')}</ol>`)}
+function askRename(){const name=view.name;openModal(`<h2 class="bt">Rename “${esc(name)}”</h2><label class="f" style="margin-top:14px">New name<input id="rn-name" value="${esc(name)}"></label><div class="savebar"><span></span><button class="btn primary" id="rn-go">Rename</button></div>`);setTimeout(()=>$('#rn-name').select(),50)}
+function doRename(){const from=view.name,to=$('#rn-name').value.trim();if(!to){toast('Type a name.');return}if(to===KIN||norm(to)==='kindle'){toast('Pick a name other than Kindle.');return}
+  const merging=lists().some(l=>l[0]===to)&&to!==from,start=merging?listShelves(to).length:0;
+  listShelves(from).forEach(([id,s],i)=>setShelf(id,{...s,case:to,name:merging?`Shelf ${start+i+1}`:s.name}));commit();closeModal();view={k:'list',name:to};render();toast(merging?`Moved into “${to}”.`:'Renamed.')}
+function deleteList(name){const arr=listShelves(name);arr.forEach(([sid])=>deleteShelf(sid,true));go({k:'home'});toast(`Deleted “${name}”.`)}
 
-/* ---------- Scan ---------- */
-const scan={books:[]};
-function existingShelf(){const c=norm($('#sc-case').value),s=norm($('#sc-shelf').value);if(!c||!s)return null;
-  for(const [id,sh] of shelves())if(id!==KIN&&norm(sh.case)===c&&norm(sh.name)===s)return{id,...sh};return null}
-async function onPick(files){if(!files||!files.length)return;scan.queue=[...files];nextPhoto()}
-async function nextPhoto(){const file=scan.queue.shift();if(!file)return;const st=$('#sc-stage');st.innerHTML='<p class="muted">Preparing photo…</p>';
-  try{const img=await loadImg(file);scan.img=img;scan.W=img.naturalWidth;scan.H=img.naturalHeight;scan.full=await toBlob(img,0,0,scan.W,scan.H,2400);
-    if(scan.url)URL.revokeObjectURL(scan.url);scan.url=URL.createObjectURL(scan.full);scan.books=[];scan.placing=null;autoRead()}
-  catch(e){st.innerHTML=note('That photo couldn’t be opened. Try a JPEG or PNG.')+(scan.queue.length?'<button class="btn" id="sc-skip">Skip to the next photo</button>':'')}}
-const queueNote=()=>scan.queue&&scan.queue.length?`<p class="muted" style="font-size:14px">${scan.queue.length} more photo${scan.queue.length===1?'':'s'} waiting after this one.</p>`:'';
-async function autoRead(){const st=$('#sc-stage');ctl=new AbortController();const sig=ctl.signal;
-  st.innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo"></div>${queueNote()}<div class="reading"><span class="spin"></span><p id="rd-msg">Reading the spines…</p><button class="btn" id="rd-stop">Stop</button></div>`;
-  const status=m=>{const el=$('#rd-msg');if(el)el.textContent=m};
-  try{const spines=await readShelf(scan.img,status);if(sig.aborted)throw{name:'AbortError'};
-    if(!spines.length){renderPaste('The app couldn’t make out any titles in this photo.');return}
-    const books=await identify(spines,sig,status);scan.books=books;renderReview()}
-  catch(e){if(e&&e.name==='AbortError'){renderPaste('Stopped.');return}
-    renderPaste(e&&e.message==='load'?'The text reader couldn’t be downloaded. Check your connection; once it has loaded it’s kept on this device.':'Reading the photo didn’t work this time.')}}
-function renderPaste(msg){$('#sc-stage').innerHTML=`<div class="shot"><img src="${scan.url}" alt="Shelf photo"></div>${queueNote()}${msg?note(msg):''}
-  <div class="pick"><button class="btn primary" id="rv-retry">Read it again</button><button class="btn" id="rv-manual">Type the books in</button></div>
-  <details class="how"><summary>Or paste text copied with Live Text</summary>
-  <ol class="steps"><li>Open the same photo in the <b>Photos</b> app.</li><li>Tap the <b>Live Text</b> button (bottom right of the photo), then <b>Copy All</b>.</li><li>Paste it below. Then tap each book’s number and tap its spine on the photo to mark where it is.</li></ol>
-  <label class="f">Paste the copied text<textarea id="lt-text" style="min-height:130px" placeholder="Paste here"></textarea></label>
-  <div class="pick" id="lt-acts"><button class="btn" id="lt-go">Find these books</button></div></details>`}
-async function findBooks(){const lines=cleanLines($('#lt-text').value);if(!lines.length){toast('Paste the copied text first.');return}
-  $('#lt-acts').innerHTML='<div class="reading"><span class="spin"></span><p id="rd-msg">Looking up books…</p><button class="btn" id="rd-stop">Stop</button></div>';
-  ctl=new AbortController();
-  try{const found=await matchLines(lines,ctl.signal,(i,n)=>{const m=$('#rd-msg');if(m)m.textContent=`Looking up books in the free catalogue… line ${Math.min(i+1,n)} of ${n}`});
-    scan.books=found.map(b=>({...b,x:null}));renderReview()}
-  catch(e){if(e&&e.name==='AbortError'){renderPaste('');return}
-    scan.books=lines.map(l=>({title:titleCase(l),author:'',sure:false,x:null}));renderReview();toast(why(e)+' Showing the copied lines instead.')}}
-function renderReview(){const st=$('#sc-stage'),ex=existingShelf(),B=scan.books,P=scan.placing;
-  const boxes=B.map((b,i)=>num(b.x,null)===null?'':`<div class="mk${P===i?' on':''}${b.sure?'':' unsure'}" style="left:${pct(b.x-b.w/2)};top:${pct(b.y-b.h/2)};width:${pct(b.w)};height:${pct(b.h)}"><span>${i+1}</span></div>`).join('');
-  const unplaced=B.filter(b=>num(b.x,null)===null).length;
-  st.innerHTML=`<div class="shot tap${P!==null&&P!==undefined?' placing':''}" id="sc-shot"><img src="${scan.url}" alt="Shelf photo">${boxes}</div>
-  ${P!==null&&P!==undefined?`<p class="warn" style="margin-top:10px">Now tap book ${P+1} (${esc(B[P]?B[P].title:'')}) on the photo. <button class="btn sm" id="pl-cancel">Cancel</button></p>`:''}${queueNote()}
-  <div class="rev-head"><h3>${B.length} book${B.length===1?'':'s'} found</h3><p class="muted">Each red box shows where the app found a book. Check titles against the photo; ones marked “check” weren’t found in the catalogue, so fix any typos. To move a box, or place a book that has none, tap its number, then tap its spine on the photo.</p>
-  ${unplaced?`<p class="muted" style="font-size:14px">${unplaced} book${unplaced===1?' has':'s have'} no box yet. If you don’t place ${unplaced===1?'it':'them'}, the app estimates the spot from the shelf order.</p>`:''}</div>
-  ${ex?`<p class="warn">${esc(ex.case)} · ${esc(ex.name)} already has ${shelfBooks(ex.id).length} books listed. Saving replaces that list; photos and notes stay with any book found again.</p>`:''}
-  <ol class="rev">${B.map((b,i)=>`<li class="${b.sure?'':'unsure'}"><button class="n" data-place="${i}" aria-label="Mark book ${i+1} on the photo" title="Tap, then tap the spine on the photo">${i+1}</button><div class="f"><input data-i="${i}" data-k="title" value="${esc(b.title)}" placeholder="Title" aria-label="Title of book ${i+1}"><input data-i="${i}" data-k="author" value="${esc(b.author)}" placeholder="Author" aria-label="Author of book ${i+1}">${b.sure?'':'<small>Check: not found in the catalogue.</small>'}${num(b.x,null)===null?'<small style="color:var(--mut)">No box yet: tap the number to place it.</small>':''}</div><button class="ic" data-rm="${i}" aria-label="Remove book ${i+1}">×</button></li>`).join('')}</ol>
-  <button class="btn" id="rv-add">Add a missing book</button>
-  <div class="savebar"><button class="btn" id="rv-redo">Use a different photo</button><button class="btn primary" id="rv-save">Save to shelf</button></div>`}
-function placeOnShot(e){const shot=e.target.closest('#sc-shot');if(!shot||scan.placing===null||scan.placing===undefined)return false;
-  const r=shot.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp((e.clientY-r.top)/r.height,0,1);
-  const ws=scan.books.filter(b=>num(b.x,null)!==null).map(b=>b.w).sort((a,b)=>a-b),hs=scan.books.filter(b=>num(b.x,null)!==null).map(b=>b.h).sort((a,b)=>a-b);
-  const b=scan.books[scan.placing];if(b){b.x=x;b.w=ws.length?ws[ws.length>>1]:.05;b.h=hs.length?hs[hs.length>>1]:.75;b.y=clamp(y,b.h/2,1-b.h/2)}
-  scan.placing=null;scan.books.sort((p,q)=>num(p.x,2)-num(q.x,2));renderReview();return true}
-async function saveScan(){const c=$('#sc-case').value.trim(),s=$('#sc-shelf').value.trim();
-  if(!c||!s){toast('Name the bookcase and the shelf first.');(c?$('#sc-shelf'):$('#sc-case')).focus();window.scrollTo({top:0,behavior:'smooth'});return}
-  const list=scan.books.filter(b=>b.title.trim());if(!list.length){toast('There are no books in the list to save.');return}
-  const btn=$('#rv-save');btn.disabled=true;btn.textContent='Saving…';
-  try{let photo=null;if(scan.full){photo=nid();await idb.set(photo,scan.full);if(ready()){try{await uploadPhoto(scan.full,photo)}catch(e){toast('The shelf photo is saved on this device but couldn’t be uploaded, so your other device won’t see it.')}}}
-    const ex=existingShelf(),sid=ex?ex.id:nid(),old=ex?shelfBooks(sid):[],oldBy=new Map();
-    old.forEach(e=>{const k=norm(e[1].title);if(!oldBy.has(k))oldBy.set(k,e)});
-    setShelf(sid,{case:c,name:s,photo:photo||(ex&&ex.photo)||null,scanned:Date.now()});
-    const keep=new Set(),now=Date.now(),n=list.length;
-    list.forEach((b,i)=>{const m=oldBy.get(norm(b.title));let id,p={};if(m&&!keep.has(m[0])){id=m[0];p=m[1];keep.add(id)}else id=nid()+i;
-      const has=num(b.x,null)!==null;setBook(id,{title:b.title.trim(),author:b.author.trim(),shelf:sid,pos:i+1,x:has?b.x:(i+.5)/n,w:has?b.w:1/n,y:has?b.y:.5,h:has?b.h:.9,approx:!has,photos:Array.isArray(p.photos)?p.photos:[],notes:String(p.notes||''),added:num(p.added,now)})});
-    old.filter(([id])=>!keep.has(id)).forEach(([id])=>rmBook(id));
-    commit();if(ex&&ex.photo&&photo&&ex.photo!==photo)deletePhoto(ex.photo);
-    const next=/\d+(?!.*\d)/.test(s)?s.replace(/\d+(?!.*\d)/,d=>String(+d+1)):'';
-    $('#sc-stage').innerHTML=`<div class="empty"><h2>Saved ${n} book${n===1?'':'s'}</h2><p>${esc(c)} · ${esc(s)} is in your catalogue.</p><div class="pick" style="justify-content:center"><button class="btn primary" id="sc-next" data-next="${esc(next)}">Scan the next shelf</button><a class="btn" href="#shelves">See all books</a></div>${scan.queue&&scan.queue.length?`<p class="muted">${scan.queue.length} more photo${scan.queue.length===1?'':'s'} to go. Tap Scan the next shelf to read the next one.</p>`:''}</div>`;
-    scan.books=[]}
-  catch(e){btn.disabled=false;btn.textContent='Save to shelf';toast('Couldn’t save. Try again.')}}
+/* ---------- Adding photos: queue, read, save (no forms) ---------- */
+const J={q:[],total:0,done:0,books:0,check:0,empty:0,lists:new Set(),running:false,finished:false,msg:'',fatal:''};let jobCtl=null,pendingFiles=null,dropTarget=null;
+const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name);
+function askList(files){files=[...files].filter(isImg);if(!files.length){toast('Those don’t look like photos.');return}pendingFiles=files;const L=lists();
+  openModal(`<h2 class="bt" style="margin-bottom:8px">Add ${plural(files.length,'photo')}</h2>
+  ${L.length?`<p class="muted" style="margin-top:0">Add to an existing list:</p><div class="pick">${L.map(([n,a])=>`<button class="btn" data-addto-list="${esc(n)}">${esc(n)} <span class="muted" style="font-weight:500">· ${plural(listBooks(n).length,'book')}</span></button>`).join('')}</div><p class="muted" style="margin-bottom:0">Or start a new list:</p>`
+    :'<p class="muted" style="margin-top:0">Name this list, such as the room or bookcase. You can add more photos to it later.</p>'}
+  <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="f" style="flex:1;min-width:200px">New list name<input id="nl-name" placeholder="${L.length?'For example: Office':'My Books'}" value="${L.length?'':'My Books'}"></label><button class="btn primary" id="nl-go">${L.length?'Create new list':'Start reading'}</button></div>`);
+  if(!L.length)setTimeout(()=>$('#nl-name').select(),50)}
+function enqueue(files,list){files=[...files].filter(isImg);if(!files.length){toast('Those don’t look like photos.');return}
+  if(J.finished&&!J.running)Object.assign(J,{total:0,done:0,books:0,check:0,empty:0,lists:new Set(),finished:false,fatal:''});
+  files.forEach(f=>J.q.push({f,list}));J.total+=files.length;renderJobs();if(!J.running)runJobs()}
+async function runJobs(){J.running=true;jobCtl=new AbortController();
+  while(J.q.length&&!jobCtl.signal.aborted){const j=J.q.shift();J.cur=j;J.msg='Opening the photo…';renderJobs();
+    try{const r=await processPhoto(j,m=>{J.msg=m;const el=$('#job-msg');if(el)el.textContent=m;else renderJobs()});J.books+=r.n;J.check+=r.check;if(!r.n)J.empty++;J.lists.add(j.list)}
+    catch(e){if(e&&e.name==='AbortError')break;if(e&&e.message==='load'){J.fatal='load';J.q=[];break}J.empty++}
+    J.done++}
+  J.running=false;J.cur=null;J.finished=true;J.q=[];renderJobs()}
+async function processPhoto(j,status){const img=await loadImg(j.f);const full=await toBlob(img,0,0,img.naturalWidth,img.naturalHeight,2400);
+  let found=[];try{const sp=await readShelf(img,status);if(jobCtl.signal.aborted)throw{name:'AbortError'};found=sp.length?await identify(sp,jobCtl.signal,status):[]}
+  finally{URL.revokeObjectURL(img.src)}
+  const sid=nid(),photo=nid();await idb.set(photo,full);const n=listShelves(j.list).length+1,now=Date.now();
+  setShelf(sid,{case:j.list,name:`Shelf ${n}`,photo,scanned:now});
+  found.forEach((b,i)=>setBook(nid()+i,{title:b.title,author:b.author||'',shelf:sid,pos:i+1,x:b.x,w:b.w,y:b.y,h:b.h,approx:false,check:!b.sure,photos:[],notes:'',added:now}));
+  commit();if(ready())uploadPhoto(full,photo).catch(()=>toast('A shelf photo couldn’t be uploaded, so your other device won’t see it yet.'));
+  return{n:found.length,check:found.filter(b=>!b.sure).length}}
+function renderJobs(){const bar=$('#jobbar');
+  if(J.running){const k=Math.min(J.done+1,J.total);bar.hidden=false;
+    bar.innerHTML=`<span class="spin"></span><div class="jt"><b>Reading photo ${k} of ${J.total}</b> · ${esc(J.cur?J.cur.list:'')}<p id="job-msg">${esc(J.msg)}</p><div class="bar"><i style="width:${Math.round(J.done/J.total*100)}%"></i></div></div><button class="btn sm" id="job-stop">Stop</button>`;return}
+  if(J.finished){bar.hidden=false;const L=[...J.lists];
+    const msg=J.fatal==='load'?'The book reader couldn’t be downloaded. Connect to the internet and add the photos again; after the first time it works offline.'
+      :`Added ${plural(J.books,'book')} from ${plural(J.done,'photo')}${L.length===1?` to “${esc(L[0])}”`:''}.${J.check?` ${J.check} marked “check” may need a quick fix.`:''}${J.empty?` ${plural(J.empty,'photo')} had no readable titles.`:''}`;
+    bar.innerHTML=`<div class="jt"><b>${J.fatal?'Couldn’t read the photos':'Done'}</b><p>${msg}</p></div>${L.length===1&&!J.fatal?`<button class="btn sm" data-list="${esc(L[0])}">Show list</button>`:''}<button class="btn sm" id="job-ok">OK</button>`;return}
+  bar.hidden=true}
 
 /* ---------- Reading spines on this device (free: Tesseract OCR, no account) ---------- */
 const TV='5.1.1',OCR={worker:null,loading:null,log:null};
@@ -450,7 +443,7 @@ function groupSpines(L){const out=[];
   out.sort((a,b)=>b.score-a.score);const keep=[];
   for(const g of out){if(keep.some(k=>Math.min(k.x1,g.x1)-Math.max(k.x0,g.x0)>Math.min(k.x1-k.x0,g.x1-g.x0)*.3))continue;keep.push(g)}
   for(const l of L.filter(l=>!l.dir))if(!keep.some(k=>l.x0<k.x1&&l.x1>k.x0&&l.y0<k.y1&&l.y1>k.y0))keep.push({dir:0,lines:[l],x0:l.x0,x1:l.x1,y0:l.y0,y1:l.y1,score:l.score,th:l.th});
-  return keep.map(g=>{const ls=g.lines.slice().sort((a,b)=>b.th-a.th),pad=g.dir?g.th*.6:0;
+  return keep.map(g=>{const ls=[];for(const l of g.lines.slice().sort((a,b)=>b.score-a.score))if(!ls.some(k=>sim(k.t,l.t)>=.7||sim(l.t,k.t)>=.7))ls.push(l);ls.sort((a,b)=>b.th-a.th);const pad=g.dir?g.th*.6:0;
     return{title:ls[0].t,rest:ls.slice(1).map(l=>l.t).join(' '),x:(g.x0+g.x1)/2,w:Math.min(.5,g.x1-g.x0+pad*2),y:(g.y0+g.y1)/2,h:Math.min(1,g.y1-g.y0+.04)}}).sort((a,b)=>a.x-b.x)}
 async function identify(spines,signal,status){const out=[];
   for(let i=0;i<spines.length;i++){const s=spines[i];status(`Matching titles in the free catalogue… ${i+1} of ${spines.length}`);let book=null;
@@ -469,7 +462,7 @@ async function identify(spines,signal,status){const out=[];
 /* ---------- Kindle import ---------- */
 const SNIPPET=`(async()=>{let t=null,out=[];do{const r=await fetch('/kindle-library/search?query=&libraryType=BOOKS&sortType=recency&querySize=50'+(t?'&paginationToken='+t:''),{credentials:'include'});const j=await r.json();(j.itemsList||[]).forEach(i=>out.push({title:i.title,author:(i.authors||[]).join('; '),asin:i.asin}));t=j.paginationToken}while(t);const s=JSON.stringify({kindle:out});try{copy(s);console.log(out.length+' books copied. Paste them into Shelf Finder.')}catch(e){console.log(s)}})()`;
 let kinFound=[];
-function openKindle(){openModal(`<h2 class="bt" style="margin-bottom:6px">Import your Kindle library</h2><p class="muted" style="margin-top:0">Your Kindle books become their own shelf, kept apart from your physical shelves but included in the full list and in search.</p>
+function openKindle(){openModal(`<h2 class="bt" style="margin-bottom:6px">Add your Kindle books</h2><p class="muted" style="margin-top:0">Your Kindle books become their own list, kept apart from your shelf photos but included in search and in All books.</p>
   <details class="how" open><summary>Easiest: from Kindle on the web (on your Mac)</summary><ol>
   <li>On your Mac, open <b>read.amazon.ca</b> (or read.amazon.com, wherever your Kindle account is) and sign in, so you see your library.</li>
   <li>Open the browser’s console. Safari: turn on <i>Settings › Advanced › Show features for web developers</i>, then <i>Develop › Show JavaScript Console</i>. Chrome: <i>View › Developer › JavaScript Console</i>.</li>
@@ -507,7 +500,7 @@ function kinParse(){const text=$('#kin-text').value,out=$('#kin-out');if(!text.t
     :note(found.length?'Every book in that list is already on your Kindle shelf.':'No books could be read from that. Check what you pasted.')}
 function kinSave(){if(!kinFound.length)return;if(!shelf(KIN))setShelf(KIN,{kind:'kindle',case:'Kindle',name:'Kindle library',photo:null});const now=Date.now();
   kinFound.forEach((b,i)=>setBook(nid()+i,{title:b.title,author:b.author,shelf:KIN,pos:null,x:null,w:null,y:null,h:null,photos:[],notes:'',added:now}));
-  const n=kinFound.length;kinFound=[];commit();closeModal();toast(`Added ${n} Kindle book${n===1?'':'s'}.`);seg='shelf';ls.set('sf-seg',seg);location.hash='shelves';renderShelves()}
+  const n=kinFound.length;kinFound=[];commit();closeModal();toast(`Added ${n} Kindle book${n===1?'':'s'}.`);go({k:'list',name:KIN})}
 
 /* ---------- Book sheet ---------- */
 let cur=null,pend=[];
@@ -533,10 +526,10 @@ function markOnShot(e){if(!marking)return false;const shot=e.target.closest('#bk
   const others=shelfBooks(b.shelf).map(e=>e[1]).filter(o=>o!==b&&!o.approx&&num(o.x,null)!==null),ws=others.map(o=>num(o.w,.05)).sort((a,c)=>a-c),hs=others.map(o=>num(o.h,.75)).sort((a,c)=>a-c);
   const w=ws.length?ws[ws.length>>1]:.05,h=hs.length?hs[hs.length>>1]:.75;
   setBook(id,{...b,x,w,h,y:clamp(y,h/2,1-h/2),approx:false});commit();toast('Spot saved.');openBook(id);return true}
-function openBook(id){const b=lib.books[id];if(!b)return;cur=id;marking=false;const sh=shelf(b.shelf),o=ordinal(id,b);
+function openBook(id){const b=lib.books[id];if(!b)return;cur=id;marking=false;const sh=shelf(b.shelf),o=ordinal(id,b);const chk=b.check?'<p class="warn">The app wasn’t sure it read this title correctly. If it’s wrong, fix it under Edit details.</p>':'';
   const ph=Array.isArray(b.photos)?b.photos.filter(okId):[];
-  openModal(`<p class="lbl" style="margin-top:0">${isKin(b)?'<span style="color:var(--kin)">On your Kindle</span>':esc(loc(b))}</p><h2 class="bt">${esc(b.title||'Untitled')}</h2>${b.author?`<p class="a">${esc(b.author)}</p>`:''}
-  ${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} on this shelf</p>`:''}${!isKin(b)&&sh&&sh.photo?shot(sh,b)+'<p style="text-align:center;margin:8px 0 0"><button class="btn sm" id="bk-mark">'+(num(b.x,null)!==null&&!b.approx?'Move the red box':'Mark its exact spot')+'</button></p>':''}
+  openModal(`<p class="lbl" style="margin-top:0">${isKin(b)?'<span style="color:var(--kin)">On your Kindle</span>':esc(loc(b))}</p><h2 class="bt">${esc(b.title||'Untitled')}</h2>${b.author?`<p class="a">${esc(b.author)}</p>`:''}${chk}
+  ${o?`<p class="pos">${ord(o.n)} book from the left, of ${o.of} in this photo</p>`:''}${!isKin(b)&&sh&&sh.photo?shot(sh,b)+'<p style="text-align:center;margin:8px 0 0"><button class="btn sm" id="bk-mark">'+(num(b.x,null)!==null&&!b.approx?'Move the red box':'Mark its exact spot')+'</button></p>':''}
   ${b.notes?`<h3 class="lbl">Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(b.notes)}</p>`:''}
   <h3 class="lbl">Your photos of this book</h3><div class="gal">${ph.map(p=>pimg(p,'Photo of '+(b.title||'book'),'loading="lazy"')).join('')}</div>${ph.length?'':'<p class="muted" style="margin:0">None yet. Add the cover, the spine, or a page you want to remember.</p>'}
   ${ready()?`<div class="pick"><label class="btn">Take photo<input class="vh" type="file" accept="image/*" capture="environment" id="bp-cam"></label><label class="btn">Choose photos<input class="vh" type="file" accept="image/*" multiple id="bp-lib"></label></div>`:'<p class="muted">Set up GitHub sync in Settings to add photos.</p>'}
@@ -546,7 +539,7 @@ async function addBookPhotos(files){const id=cur;if(!lib.books[id]||!files.lengt
     setBook(id,{...b,photos:[...(Array.isArray(b.photos)?b.photos:[]),...ids]});commit();toast('Photo saved.');if(cur===id)openBook(id)}
   catch(e){toast(e.status===401?'GitHub rejected your token. Check Settings.':'Couldn’t upload that photo. Check your connection.')}}
 function saveBook(){const id=cur,b=lib.books[id];if(!b)return;const f=readFields();if(!f.title){toast('A book needs a title.');return}
-  const o=ordinal(id,b),moved=f.shelf!==b.shelf||(f.shelf&&f.pos&&o&&f.pos!==o.n);const up={...b,title:f.title,author:f.author,notes:f.notes,shelf:f.shelf};
+  const o=ordinal(id,b),moved=f.shelf!==b.shelf||(f.shelf&&f.pos&&o&&f.pos!==o.n);const up={...b,title:f.title,author:f.author,notes:f.notes,shelf:f.shelf,check:false};
   if(moved)Object.assign(up,f.shelf?placeAt(f.shelf,f.pos,id):{pos:null,x:null,w:null,y:null,h:null});
   setBook(id,up);commit();toast('Saved.');openBook(id)}
 function deleteBook(){const id=cur,b=lib.books[id];if(!b)return;rmBook(id);commit();(Array.isArray(b.photos)?b.photos:[]).forEach(deletePhoto);closeModal();toast('Book deleted.')}
@@ -566,8 +559,8 @@ async function saveNew(){const f=readFields();if(!f.title){toast('A book needs a
     const pl=f.shelf?placeAt(f.shelf,f.pos):{pos:null,x:null,w:null,y:null,h:null};
     setBook(nid(),{title:f.title,author:f.author,notes:f.notes,shelf:f.shelf,...pl,photos:ids,added:Date.now()});commit();closeModal();toast(`Added “${f.title}”.`)}
   catch(e){btn.disabled=false;btn.textContent='Add book';toast('Couldn’t upload the photos. Try again.')}}
-function deleteShelf(sid){const L=shelfBooks(sid),s=shelf(sid);L.forEach(([id])=>rmBook(id));rmShelf(sid);commit();
-  if(s&&s.photo)deletePhoto(s.photo);L.forEach(([,b])=>(Array.isArray(b.photos)?b.photos:[]).forEach(deletePhoto));toast(sid===KIN?'Kindle shelf removed.':'Shelf removed.')}
+function deleteShelf(sid,quiet){const L=shelfBooks(sid),s=shelf(sid);L.forEach(([id])=>rmBook(id));rmShelf(sid);commit();
+  if(s&&s.photo)deletePhoto(s.photo);L.forEach(([,b])=>(Array.isArray(b.photos)?b.photos:[]).forEach(deletePhoto));if(!quiet)toast(sid===KIN?'Kindle list removed.':'Photo and its books removed.')}
 function arm(btn,label,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed='1';const t=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},4000)}
 
 /* ---------- Settings sheet ---------- */
@@ -650,34 +643,42 @@ async function deliverFile(blob,name){const file=new File([blob],name,{type:blob
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function openExport(){const k=shelfBooks(KIN).length,p=books().length-k;
   openModal(`<h2 class="bt" style="margin-bottom:6px">Export your book list</h2><p class="muted" style="margin-top:0">Creates a Word document (.docx) you can open, print or share.</p>
-  <div class="fl"><label class="f">Which books<select id="ex-scope"><option value="all">Everything: shelves and Kindle (${p+k})</option><option value="shelves">Physical shelves only (${p})</option><option value="kindle">Kindle only (${k})</option></select></label>
-  <label class="f">Layout<select id="ex-layout"><option value="shelf">Grouped by bookcase and shelf, in shelf order</option><option value="az">One A to Z table, with where each book is</option></select></label></div>
+  <div class="fl"><label class="f">Which books<select id="ex-scope"><option value="all">Everything: shelf lists and Kindle (${p+k})</option><option value="shelves">Shelf lists only (${p})</option><option value="kindle">Kindle only (${k})</option></select></label>
+  <label class="f">Layout<select id="ex-layout"><option value="shelf">Grouped by list and photo, in shelf order</option><option value="az">One A to Z table, with where each book is</option></select></label></div>
   <div class="savebar"><span></span><button class="btn primary" id="ex-go">Create Word document</button></div>`)}
 async function doExport(){if(!books().length){toast('There are no books to export yet.');return}
   const {name,blob}=buildDocx($('#ex-scope').value,$('#ex-layout').value);await deliverFile(blob,name);closeModal();toast(`Created “${name}”.`)}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lib,null,1)],{type:'application/json'}));a.download='shelf-finder-backup.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 /* ---------- Events ---------- */
-document.addEventListener('click',e=>{if(placeOnShot(e)||markOnShot(e))return;const t=e.target.closest('button,[data-book],img,#modal,#lb');if(!t)return;
-  if(t.dataset.place!==undefined){scan.placing=+t.dataset.place;renderReview();$('#sc-shot').scrollIntoView({behavior:'smooth',block:'center'});return}
+document.addEventListener('click',e=>{if(markOnShot(e))return;
+  const d=e.target.closest('label.drop');if(d){dropTarget=d.dataset.target||null;return}
+  const t=e.target.closest('button,[data-book],img,#modal,#lb,#go-home-title');if(!t)return;
   if(t.id==='modal'&&e.target===t||t.id==='m-x')return closeModal();
   if(t.id==='lb'){t.hidden=true;return}
-  if(t.matches('.gal img')&&t.src){const lb=$('#lb');lb.querySelector('img').src=t.src;lb.hidden=false;return}
+  if(t.matches('.gal img, #m-body .shot img')&&t.src){const lb=$('#lb');lb.querySelector('img').src=t.src;lb.hidden=false;return}
   if(t.dataset.book){openBook(t.dataset.book);return}
-  if(t.dataset.rm!==undefined){scan.books.splice(+t.dataset.rm,1);renderReview();return}
-  if(t.dataset.rescan){const s=shelf(t.dataset.rescan);if(s){$('#sc-case').value=s.case;$('#sc-shelf').value=s.name;$('#sc-stage').innerHTML='';location.hash='scan'}return}
+  if(t.dataset.list){if(!$('#modal').hidden)closeModal();if(t.closest('#jobbar'))jobOk();go({k:'list',name:t.dataset.list});return}
+  if(t.dataset.addtoList){const n=t.dataset.addtoList,f=pendingFiles;pendingFiles=null;closeModal();enqueue(f,n);return}
+  if(t.dataset.photoOpen){openPhoto(t.dataset.photoOpen);return}
   if(t.dataset.addto){openAdd(t.dataset.addto);return}
-  if(t.dataset.delshelf){const n=shelfBooks(t.dataset.delshelf).length;arm(t,`Tap again to remove it and its ${n} book${n===1?'':'s'}`,()=>deleteShelf(t.dataset.delshelf));return}
+  if(t.dataset.delshelf){const n=shelfBooks(t.dataset.delshelf).length;arm(t,`Tap again to remove it and its ${plural(n,'book')}`,()=>deleteShelf(t.dataset.delshelf));return}
   switch(t.id){
+    case 'go-home':case 'go-home-title':return go({k:'home'});
+    case 'go-all':return go({k:'all'});
+    case 'nl-go':{const v=$('#nl-name').value.trim()||'My Books';if(norm(v)==='kindle'){toast('Pick a name other than Kindle.');return}const f=pendingFiles;pendingFiles=null;closeModal();enqueue(f,v);return}
+    case 'job-stop':jobCtl&&jobCtl.abort();J.q=[];return;
+    case 'job-ok':return jobOk();
+    case 'ls-rename':return askRename();
+    case 'rn-go':return doRename();
+    case 'ls-del':{const n=listBooks(view.name).length;return arm(t,`Tap again to delete it and its ${plural(n,'book')}`,()=>deleteList(view.name))}
     case 'sync':return ready()?sync():openSettings();
     case 'open-settings':case 'go-settings':return openSettings();
     case 's-save':return saveSettings();
-    case 's-forget':return arm(t,'Tap again to forget',()=>{cfg={};ls.set('sf-cfg',cfg);closeModal();status('off');refresh();toast('Keys removed from this device.')});
+    case 's-forget':return arm(t,'Tap again to forget',()=>{cfg={};ls.set('sf-cfg',cfg);closeModal();status('off');refresh();toast('Sync details removed from this device.')});
     case 's-sync':return sync();
     case 's-backup':return backup();
-    case 'seg-all':seg='all';ls.set('sf-seg',seg);return renderShelves();
-    case 'seg-shelf':seg='shelf';ls.set('sf-seg',seg);return renderShelves();
-    case 'kin-import':case 'kin-import2':case 'kin-import3':return openKindle();
+    case 'kin-import':return openKindle();
     case 'copy-snip':navigator.clipboard.writeText(SNIPPET).then(()=>toast('Copied.'),()=>toast('Select the line and copy it instead.'));return;
     case 'kin-parse':return kinParse();
     case 'kin-save':return kinSave();
@@ -685,31 +686,28 @@ document.addEventListener('click',e=>{if(placeOnShot(e)||markOnShot(e))return;co
     case 'ex-go':return doExport();
     case 'add-book':return openAdd('');
     case 'rd-stop':ctl&&ctl.abort();return;
-    case 'lt-go':return findBooks();
-    case 'rv-retry':return autoRead();
-    case 'rv-rev':scan.books.reverse();renderReview();return;
     case 'f-look':return lookupTitle();
-    case 'rv-manual':scan.books=[{title:'',author:'',x:null,sure:true}];renderReview();return;
-    case 'rv-add':{scan.books.push({title:'',author:'',x:null,sure:true});renderReview();const ins=document.querySelectorAll('.rev input[data-k=title]');ins[ins.length-1].focus();return}
-    case 'rv-redo':scan.queue=[];$('#sc-stage').innerHTML='';$('#sc-lib').click();return;
-    case 'rv-save':return saveScan();
-    case 'sc-next':$('#sc-shelf').value=t.dataset.next||'';$('#sc-stage').innerHTML='';window.scrollTo({top:0});if(scan.queue&&scan.queue.length)nextPhoto();else $('#sc-shelf').focus();return;
-    case 'sc-skip':return nextPhoto();
-    case 'pl-cancel':scan.placing=null;renderReview();return;
-    case 'bk-mark':return startMark();
     case 'bk-save':return saveBook();
     case 'bk-del':return arm(t,'Tap again to delete',deleteBook);
+    case 'bk-mark':return startMark();
     case 'ad-save':return saveNew()}});
+function jobOk(){if(!J.running){J.finished=false;Object.assign(J,{total:0,done:0,books:0,check:0,empty:0,lists:new Set(),fatal:''});renderJobs()}}
 document.addEventListener('change',e=>{const t=e.target,fs=t.files?[...t.files]:[];if(!fs.length)return;
-  if(t.id==='sc-cam'||t.id==='sc-lib')onPick(fs);else if(t.id==='bp-cam'||t.id==='bp-lib')addBookPhotos(fs);else if(t.id==='ad-cam'||t.id==='ad-lib')addPending(fs);
+  if(t.id==='add-photos'){const tg=dropTarget;dropTarget=null;tg?enqueue(fs,tg):askList(fs)}
+  else if(t.id==='bp-cam'||t.id==='bp-lib')addBookPhotos(fs);else if(t.id==='ad-cam'||t.id==='ad-lib')addPending(fs);
   else if(t.id==='kin-file')fs[0].text().then(x=>{$('#kin-text').value=x;kinParse()});t.value=''});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')renderResults();else if(t.dataset.i!==undefined&&scan.books[+t.dataset.i])scan.books[+t.dataset.i][t.dataset.k]=t.value;
-  else if((t.id==='sc-case'||t.id==='sc-shelf')&&scan.books.length&&$('.rev')){const ex=existingShelf(),w=$('#sc-stage .warn');if(!!ex!==!!w)renderReview()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(!$('#modal').hidden)closeModal()}});
+document.addEventListener('input',e=>{if(e.target.id==='q')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(!$('#modal').hidden)closeModal()}
+  if(e.key==='Enter'&&e.target.id==='nl-name'){e.preventDefault();$('#nl-go').click()}if(e.key==='Enter'&&e.target.id==='rn-name'){e.preventDefault();doRename()}});
+const hasFiles=e=>[...((e.dataTransfer&&e.dataTransfer.types)||[])].includes('Files');let dragN=0;
+document.addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;$('#dropov').hidden=false});
+document.addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;$('#dropov').hidden=true}});
+document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;$('#dropov').hidden=true;const fs=[...e.dataTransfer.files];if(!fs.length)return;
+  if(!$('#modal').hidden&&$('#ad-gal')){addPending(fs.filter(isImg));return}
+  if(!$('#modal').hidden)closeModal();view.k==='list'&&view.name!==KIN?enqueue(fs,view.name):askList(fs)});
+window.addEventListener('beforeunload',e=>{if(J.running){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready()&&Date.now()-lastSync>15000)sync()});
-const views=['find','scan','shelves'];
-function route(){let v=location.hash.slice(1);if(!views.includes(v))v='find';views.forEach(k=>{$('#v-'+k).hidden=k!==v;$(`.tabs a[href="#${k}"]`).setAttribute('aria-current',k===v?'page':'false')});window.scrollTo({top:0})}
-window.addEventListener('hashchange',route);route();
 refresh();if(ready()){status(ls.get('sf-dirty',false)?'pending':'ok');sync()}else status('off');
 }
 </script>
